@@ -1,161 +1,144 @@
 # EduDownloader
 
-Aplicativo mobile desenvolvido em React Native e Expo para auxiliar professores e colaboradores de instituições de ensino no gerenciamento de downloads de mídia, criação de documentos PDF e organização de arquivos.
+Aplicativo mobile desenvolvido para facilitar o download e o gerenciamento de mídias, a organização de arquivos e a criação de documentos PDF. O projeto combina uma aplicação em React Native com Expo e um backend em Python, oferecendo uma experiência integrada para as principais operações de mídia.
 
-O projeto integra recursos locais do dispositivo a um backend em Python para processar solicitações de download de mídias provenientes de origens suportadas.
+O **EduDownloader** foi desenvolvido como projeto acadêmico, com foco em desenvolvimento mobile, integração entre frontend e backend, gerenciamento de arquivos e organização de código.
+
+## Sumário
+
+- [Funcionalidades](#funcionalidades)
+- [Tecnologias](#tecnologias)
+- [Arquitetura](#arquitetura)
+- [Estrutura do projeto](#estrutura-do-projeto)
+- [Requisitos](#requisitos)
+- [Instalação e execução](#instalação-e-execução)
+- [Configuração do backend](#configuração-do-backend)
+- [Equipe de desenvolvimento](#equipe-de-desenvolvimento)
+- [Natureza acadêmica](#natureza-acadêmica)
 
 ## Funcionalidades
 
 ### Downloads de mídia
-- Análise de links de mídia compatíveis.
-- Identificação de formatos e metadados disponíveis.
-- Seleção entre opções de mídia retornadas pela análise.
-- Download de arquivos nos formatos MP4 e MP3, conforme disponibilidade da origem.
+
+- Análise de URLs e identificação de informações sobre mídias.
+- Consulta de formatos disponíveis para origens compatíveis.
+- Seleção de opções de download.
+- Download de arquivos nos formatos MP4 e MP3, conforme a disponibilidade da origem.
 - Acompanhamento do progresso das operações.
-- Validação dos arquivos recebidos.
-- Armazenamento dos arquivos no dispositivo.
-- Integração com backend para origens que exigem processamento remoto.
+- Validação de arquivos recebidos e verificação de integridade por SHA-256 nos fluxos remotos compatíveis.
+- Armazenamento dos arquivos na biblioteca local.
 
-### Criação de PDF
-- Seleção de imagens da galeria.
-- Pré-visualização das imagens selecionadas.
-- Remoção e reordenação de imagens.
-- Limite de até 20 imagens por documento.
-- Personalização do nome do arquivo.
-- Configuração de tamanho, orientação e margens.
-- Geração e acompanhamento do processamento.
-- Visualização, exportação e compartilhamento do PDF gerado.
+### Gerenciamento de arquivos
 
-### Downloads e histórico
 - Listagem dos arquivos disponíveis.
-- Pesquisa por nome.
-- Filtros por categoria e situação.
-- Exibição de informações de progresso.
-- Acesso aos arquivos armazenados.
-- Compartilhamento e exportação.
-- Remoção de arquivos e registros.
-- Histórico organizado por data, com detalhes das operações.
+- Pesquisa por nome e filtragem por categoria.
+- Visualização de informações e status.
+- Abertura, compartilhamento, exportação e remoção de arquivos.
+- Estados de carregamento, erro e lista vazia.
 
-### Perfil e interface
-- Área de perfil local.
-- Telas de ajuda e informações sobre o aplicativo.
-- Interface adaptada para dispositivos móveis.
-- Componentes reutilizáveis.
-- Identidade visual baseada nas cores azul, verde-limão e branco.
+### Criação de documentos PDF
 
-> **Observação:** a interface de seleção de vídeos da galeria e a opção de conversão para áudio representam uma funcionalidade ainda em desenvolvimento. A extração e exportação de áudio desses vídeos não devem ser consideradas funcionalidades concluídas.
+- Seleção de imagens da galeria.
+- Organização e reordenação das imagens.
+- Remoção de imagens selecionadas.
+- Limite de até 20 imagens por documento.
+- Configuração do nome, tamanho, orientação e margens.
+- Geração do documento PDF.
+- Acompanhamento do processamento.
+- Visualização e compartilhamento do arquivo gerado.
 
-## Tecnologias utilizadas
+### Histórico
+
+- Registro das operações de download e criação de PDFs.
+- Organização dos registros por data.
+- Filtros e consulta do histórico.
+- Visualização dos detalhes das operações.
+- Acesso aos arquivos disponíveis.
+- Remoção de registros com confirmação.
+
+### Conversão de vídeos
+
+O aplicativo possui uma interface para seleção e visualização de vídeos da galeria, com opções relacionadas à qualidade de áudio.
+
+**Estado atual:** a extração e a exportação efetiva do áudio a partir dos vídeos da galeria ainda não estão implementadas. A interface apresenta essa limitação ao usuário.
+
+## Tecnologias
 
 ### Aplicativo mobile
-- JavaScript (ES6+)
-- React 19.3
-- React Native 0.88.1
-- Expo SDK 58
-- React Navigation 7
-- Expo Image Picker
-- Expo File System
-- Expo Image Manipulator
-- Expo Sharing
-- Expo Font
-- PDF-lib
-- @noble/hashes
-- ESLint
-- Prettier
+
+| Tecnologia | Finalidade |
+|---|---|
+| [JavaScript](https://developer.mozilla.org/pt-BR/docs/Web/JavaScript) | Linguagem principal da aplicação |
+| [React](https://react.dev/) | Construção das interfaces |
+| [React Native](https://reactnative.dev/) | Desenvolvimento mobile multiplataforma |
+| [Expo SDK 58](https://docs.expo.dev/) | Ambiente e ferramentas de desenvolvimento |
+| [React Navigation 7](https://reactnavigation.org/) | Navegação entre telas |
+| [Expo Image Picker](https://docs.expo.dev/versions/latest/sdk/imagepicker/) | Seleção de imagens e vídeos |
+| [Expo File System](https://docs.expo.dev/versions/latest/sdk/filesystem/) | Gerenciamento de arquivos |
+| [Expo Image Manipulator](https://docs.expo.dev/versions/latest/sdk/imagemanipulator/) | Manipulação de imagens |
+| [Expo Sharing](https://docs.expo.dev/versions/latest/sdk/sharing/) | Compartilhamento de arquivos |
+| [pdf-lib](https://pdf-lib.js.org/) | Geração de documentos PDF |
+| [@noble/hashes](https://github.com/paulmillr/noble-hashes) | Verificação de integridade por SHA-256 |
 
 ### Backend
-- Python 3.14
-- FastAPI
-- Uvicorn
-- Deno
-- FFmpeg e FFprobe
-- yt-dlp
-- yt-dlp-ejs
+
+| Tecnologia | Finalidade |
+|---|---|
+| [Python](https://www.python.org/) | Linguagem do backend |
+| [FastAPI](https://fastapi.tiangolo.com/) | Construção da API |
+| [yt-dlp](https://github.com/yt-dlp/yt-dlp) | Análise e processamento de origens de mídia compatíveis |
+| [FFmpeg](https://ffmpeg.org/) | Ferramentas de processamento de mídia |
+| [FFprobe](https://ffmpeg.org/ffprobe.html) | Inspeção de arquivos de mídia |
+| [Deno](https://deno.com/) | Ambiente utilizado pelo mecanismo de suporte do yt-dlp |
 
 ## Arquitetura
 
-O EduDownloader utiliza uma arquitetura dividida entre o aplicativo mobile e uma API independente.
+O EduDownloader utiliza uma arquitetura dividida entre aplicativo mobile e serviço backend.
 
-**Aplicativo mobile**
-- Gerencia a navegação e a interface.
-- Permite selecionar e organizar imagens.
-- Gera documentos PDF.
-- Gerencia os registros e arquivos locais.
-- Apresenta o histórico das operações.
-- Realiza a comunicação autenticada com o backend quando necessário.
+**Aplicativo mobile — React Native e Expo**
 
-**Backend**
-- Analisa links de mídia.
-- Identifica opções disponíveis nas origens suportadas.
-- Gerencia solicitações de processamento por meio de tarefas.
-- Acompanha o progresso e permite solicitar cancelamento.
-- Processa e valida arquivos.
-- Disponibiliza os resultados para o aplicativo.
+Responsável pela interface, navegação, seleção de arquivos, interação com o usuário, armazenamento local e apresentação do andamento das operações.
 
-Os documentos PDF e os registros de arquivos são gerenciados localmente pelo aplicativo. Os downloads que exigem análise ou processamento remoto utilizam a API.
+**Backend — Python e FastAPI**
+
+Responsável pelas operações remotas que exigem análise ou processamento de mídia, incluindo comunicação com ferramentas especializadas e disponibilização dos arquivos resultantes.
+
+**Persistência e arquivos**
+
+Os documentos PDF e os registros da biblioteca e do histórico são gerenciados localmente pelo aplicativo. Nos fluxos remotos, o backend processa a solicitação e disponibiliza o resultado para que o aplicativo realize o armazenamento local.
+
+Essa separação mantém as responsabilidades organizadas e facilita a manutenção dos diferentes módulos.
 
 ## Estrutura do projeto
 
-```text
-EduDownloader/
-├── assets/
-├── backend/
-│   ├── app/
-│   │   ├── config.py
-│   │   ├── egress.py
-│   │   ├── engine.py
-│   │   ├── engine_gate.py
-│   │   ├── errors.py
-│   │   ├── jobs.py
-│   │   ├── main.py
-│   │   ├── models.py
-│   │   ├── plans.py
-│   │   ├── processes.py
-│   │   ├── processor.py
-│   │   ├── security.py
-│   │   ├── storage.py
-│   │   └── __init__.py
-│   ├── .gitignore
-│   ├── README.md
-│   └── requirements.txt
-├── docs/
-│   ├── auditoria-backend-mobile.md
-│   ├── FINALIZACAO_TECNICA.md
-│   └── INTEGRACAO_FINAL_EQUIPE.md
-├── src/
-│   ├── components/
-│   ├── dev/
-│   ├── hooks/
-│   ├── media/
-│   ├── navigation/
-│   ├── pdf/
-│   ├── screens/
-│   └── styles/
-├── .prettierrc.json
-├── App.js
-├── app.json
-├── eslint.config.js
-├── index.js
-├── package.json
-├── package-lock.json
-└── LICENSE
-```
+O código está organizado em áreas de responsabilidade:
+
+| Diretório ou arquivo | Responsabilidade |
+|---|---|
+| `src/components/` | Componentes reutilizáveis da interface |
+| `src/dev/` | Telas e recursos de demonstração |
+| `src/hooks/` | Hooks personalizados |
+| `src/media/` | Contratos, biblioteca, arquivos e operações de mídia |
+| `src/navigation/` | Configuração da navegação |
+| `src/pdf/` | Geração de documentos PDF |
+| `src/screens/` | Telas e fluxos da aplicação |
+| `src/styles/` | Estilos compartilhados |
+| `backend/app/` | Implementação da API e serviços do backend |
+| `assets/` | Recursos visuais e arquivos estáticos |
+| `App.js` | Ponto de entrada da aplicação |
+| `package.json` | Dependências e comandos do projeto |
 
 ## Requisitos
 
-Para executar o aplicativo:
+Para executar o projeto, são necessários:
 
 - Node.js e npm.
-- Ambiente compatível com Expo SDK 58.
-- Android Studio ou dispositivo Android para execução mobile.
+- Git.
+- Ambiente compatível com React Native e Expo.
+- Python para executar o backend.
+- Deno, FFmpeg e FFprobe para os recursos de processamento de mídia do backend.
 
-Para executar o backend:
-
-- Python 3.14.
-- Deno 2.9.8.
-- FFmpeg e FFprobe 9.0.2.
-
-As instruções completas de instalação e configuração do backend estão em [`backend/README.md`](backend/README.md).
+As versões e instruções específicas do backend estão documentadas em [`backend/README.md`](backend/README.md).
 
 ## Instalação e execução
 
@@ -163,6 +146,7 @@ As instruções completas de instalação e configuração do backend estão em 
 
 ```bash
 git clone https://github.com/EmillyDelf/EduDownloader_DesenvolvimentoMobile.git
+
 cd EduDownloader_DesenvolvimentoMobile
 ```
 
@@ -172,13 +156,26 @@ cd EduDownloader_DesenvolvimentoMobile
 npm ci
 ```
 
-### 3. Iniciar o aplicativo
+### 3. Configurar o aplicativo
+
+Crie um arquivo `.env` na raiz do projeto, caso ainda não exista, e configure a URL do backend:
+
+```env
+EXPO_PUBLIC_EDU_API_BASE_URL=http://127.0.0.1:8765
+EXPO_PUBLIC_EDU_BACKEND_SOURCE_HOSTS=midias.example.org
+```
+
+Substitua o domínio de exemplo pelos hosts autorizados que serão utilizados no ambiente.
+
+Não coloque tokens, senhas ou outras credenciais privadas em variáveis com prefixo `EXPO_PUBLIC_`, pois elas podem ser disponibilizadas ao aplicativo.
+
+### 4. Iniciar o aplicativo
 
 ```bash
 npx expo start
 ```
 
-Comandos adicionais:
+Comandos alternativos:
 
 ```bash
 npm run android
@@ -186,57 +183,51 @@ npm run ios
 npm run web
 ```
 
-A execução web possui caráter experimental. Os recursos de armazenamento e integração com o dispositivo são prioritariamente direcionados ao ambiente mobile.
+A execução em navegador é experimental; os recursos de armazenamento foram projetados prioritariamente para Android e iOS.
 
 ## Configuração do backend
 
-O backend precisa ser iniciado separadamente para disponibilizar os recursos de análise e processamento remoto de mídia.
+O backend possui dependências e requisitos próprios.
 
-Consulte o guia técnico:
+Consulte [`backend/README.md`](backend/README.md) para obter as instruções de:
 
-[`backend/README.md`](backend/README.md)
+- Preparação do ambiente Python.
+- Instalação das dependências.
+- Configuração do Deno.
+- Instalação do FFmpeg e FFprobe.
+- Variáveis de ambiente.
+- Inicialização da API.
+- Endpoints e orientações de segurança.
 
-O endereço padrão da API local utilizado pelo aplicativo é:
-
-```env
-EXPO_PUBLIC_EDU_API_BASE_URL=http://127.0.0.1:8765
-```
-
-Para utilizar o backend com um emulador Android conectado por ADB:
+Para desenvolvimento em dispositivo Android conectado por USB, pode ser necessário configurar o encaminhamento da porta:
 
 ```bash
 adb reverse tcp:8765 tcp:8765
 ```
 
-Em dispositivos físicos, a comunicação deve utilizar uma configuração de rede adequada e conexão HTTPS confiável.
+Em dispositivos conectados pela rede, utilize um endereço acessível pelo aparelho e uma conexão HTTPS confiável quando aplicável.
 
-A autenticação da API utiliza token Bearer. O token não deve ser armazenado em variáveis públicas `EXPO_PUBLIC_` nem incluído no repositório.
+## Equipe de desenvolvimento
 
-## Qualidade e padronização
+O EduDownloader foi desenvolvido colaborativamente por três integrantes, com responsabilidades distribuídas entre desenvolvimento funcional, interface e organização visual da aplicação.
 
-O projeto utiliza ESLint para análise estática e Prettier para padronização do código.
+| Desenvolvedor | Responsabilidades |
+|---|---|
+| **John Harrison** — [@JohnHarrison-br](https://github.com/JohnHarrison-br) | Desenvolvimento das funcionalidades de download de mídia e gerenciamento do histórico. Participação na prototipação das interfaces e na construção do Design System, em colaboração com Emilly Vitória. |
+| **Paulo Dev** — [@PauloDevPH](https://github.com/PauloDevPH) | Desenvolvimento das funcionalidades relacionadas à conversão de vídeos e à área de perfil. |
+| **Emilly Vitória** — [@EmillyDelf](https://github.com/EmillyDelf) | Desenvolvimento do módulo de criação de PDFs, da tela inicial (Home), implementação de mecanismos de segurança do aplicativo e desenvolvimento da interface. Participação na prototipação das interfaces e na construção do Design System, em colaboração com John Harrison. |
 
-Executar o lint:
+Os perfis estão vinculados diretamente às respectivas contas no GitHub.
 
-```bash
-npm run lint
-```
+## Natureza acadêmica
 
-Verificar a formatação:
+Este projeto foi desenvolvido para fins acadêmicos e educacionais, como atividade prática de aprendizado e aplicação de conhecimentos em desenvolvimento mobile e integração de sistemas.
 
-```bash
-npm run format:check
-```
+O projeto possui finalidade educacional e não foi desenvolvido com propósito comercial.
 
-## Documentação adicional
+---
 
-- [Auditoria do backend mobile](docs/auditoria-backend-mobile.md)
-- [Finalização técnica](docs/FINALIZACAO_TECNICA.md)
-- [Integração final da equipe](docs/INTEGRACAO_FINAL_EQUIPE.md)
-- [Documentação técnica do backend](backend/README.md)
+**EduDownloader**  
+Projeto acadêmico de Desenvolvimento Mobile.
 
-## Licença e finalidade
-
-Projeto desenvolvido com finalidade acadêmica e educacional, voltado ao aprendizado e à aplicação prática de desenvolvimento mobile, integração entre aplicações e serviços backend.
-
-Consulte o arquivo [LICENSE](LICENSE) para informações sobre a licença do projeto.
+Desenvolvido com React Native, Expo e Python.
