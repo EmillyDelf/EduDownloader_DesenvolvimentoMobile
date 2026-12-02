@@ -79,6 +79,31 @@ test('History retains the creation event for an unavailable PDF without offering
   assert.equal(findButton(card, 'Excluir').props.accessibilityLabel, 'Excluir registro de document.mp4');
 });
 
+test('Downloads and History ignore repeated opens and unlock after an error', async () => {
+  for (const [screen, listType] of [['Downloads', 'FlatList'], ['History', 'SectionList']]) {
+    const app = harness(`src/screens/${screen}Screen.js`);
+    const firstOpen = deferred();
+    const calls = [];
+    const props = {
+      items: [saved],
+      onOpenItem(record) {
+        calls.push(record);
+        if (calls.length === 1) return firstOpen.promise;
+      },
+    };
+    const list = findAll(app.render(props), listType)[0];
+    const row = list.props.renderItem({ item: saved });
+    const open = findAll(row, 'Pressable').find(node => node.props.accessibilityLabel === `Abrir ${saved.name}`);
+    const pending = open.props.onPress();
+    await open.props.onPress();
+    assert.deepEqual(calls, [saved]);
+    firstOpen.reject(new Error('viewer unavailable'));
+    await pending;
+    await open.props.onPress();
+    assert.deepEqual(calls, [saved, saved]);
+  }
+});
+
 test('Form uses the official controlled Input and exposes only server-confirmed formats and qualities', () => {
   const app = harness('src/screens/MediaDownloadForm.js');
   const selected = [];

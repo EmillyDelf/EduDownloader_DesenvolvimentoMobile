@@ -52,14 +52,6 @@ export default function SelectImagesScreen({
     selectingRef.current = true;
     setIsSelecting(true);
     try {
-      const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
-      if (!mountedRef.current) return;
-
-      if (!permission.granted) {
-        Alert.alert('Permissão necessária', 'Autorize o acesso à galeria para selecionar imagens.');
-        return;
-      }
-
       const result = await ImagePicker.launchImageLibraryAsync({
         mediaTypes: ['images'],
         allowsMultipleSelection: true,

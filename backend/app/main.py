@@ -14,6 +14,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from starlette.exceptions import HTTPException
+from starlette.requests import ClientDisconnect
 
 from .config import TOKEN, Settings, number
 from .engine import Engine
@@ -79,6 +80,39 @@ class ManagedFileResponse(FileResponse):
             await self.release()
 
 
+class UnexpectedHttpError:
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+
+        started = False
+
+        async def send_response(message):
+            nonlocal started
+            if message["type"] == "http.response.start":
+                started = True
+            await send(message)
+
+        try:
+            await self.app(scope, receive, send_response)
+        except ClientDisconnect:
+            raise
+        except Exception as error:
+            if started:
+                raise
+            route = getattr(scope.get("route"), "path", None)
+            logging.getLogger("edudownloader").error(
+                "unhandled_http_error route=%s error_type=%s", route or "unknown", type(error).__name__,
+            )
+            await json_error("INTERNAL_ERROR", "Ocorreu um erro interno. Tente novamente mais tarde.", 500)(
+                scope, receive, send,
+            )
+
+
 class RateLimit:
     def __init__(self):
         self.requests = defaultdict(deque)
@@ -137,8 +171,9 @@ def create_app(settings: Settings | None = None, *, policy: OriginPolicy | None 
         description="Análise e download autorizado de mídia com fila local e erros estáveis.",
     )
     api.add_middleware(BodyLimit)
+    api.add_middleware(UnexpectedHttpError)
     router = APIRouter(prefix="/api/v1", responses={
-        code: {"model": ErrorResponse} for code in (401, 403, 404, 409, 410, 413, 422, 429, 502, 503, 504, 507)
+        code: {"model": ErrorResponse} for code in (401, 403, 404, 409, 410, 413, 422, 429, 500, 502, 503, 504, 507)
     })
 
     @api.exception_handler(ServiceError)

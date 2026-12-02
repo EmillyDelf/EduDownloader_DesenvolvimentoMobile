@@ -19,7 +19,8 @@ test('FormatChoiceScreen renders header with title, back button and logo', () =>
 test('FormatChoiceScreen uses real route metadata and informs that audio processing is pending', () => {
   const app = harness('src/screens/FormatChoiceScreen.js');
   const route = { params: { videoName: 'aula.mp4', videoDetails: '03:42 • 42,5 MB' } };
-  const tree = app.render({ route });
+  const navigation = { navigate: name => assert.fail(`Unexpected route: ${name}`) };
+  const tree = app.render({ navigation, route });
 
   const text = textContent(tree);
   assert.ok(text.includes('ARQUIVO SELECIONADO'));
@@ -43,15 +44,15 @@ test('FormatChoiceScreen uses real route metadata and informs that audio process
   assert.equal(app.alerts.length, 0);
   convertBtn.props.onPress();
   assert.equal(app.alerts.length, 1);
-  assert.ok(app.alerts[0][0].includes('Conversão para áudio'));
+  assert.match(app.alerts[0][0], /galeria em desenvolvimento/);
   assert.ok(app.alerts[0][1].includes('192 kbps'));
-  assert.match(app.alerts[0][1], /ainda estão pendentes/);
+  assert.match(app.alerts[0][1], /extração de áudio ainda não está disponível/);
   radios[2].props.onPress();
-  const updated = findAll(app.render({ route }), 'Pressable');
+  const updated = findAll(app.render({ navigation, route }), 'Pressable');
   assert.deepEqual(updated.filter(node => node.props.accessibilityRole === 'radio')
     .map(node => node.props.accessibilityState.checked), [false, false, true]);
   updated.find(node => node.props.accessibilityLabel === 'Converter para áudio').props.onPress();
-  assert.match(app.alerts[1][1], /320 kbps.*pendentes/);
+  assert.match(app.alerts[1][1], /320 kbps.*não está disponível/);
 
   // No bottom navigation on stack screen
   assert.equal(findAll(tree, 'BottomNavigation').length, 0);
@@ -68,7 +69,7 @@ test('Direct format route without gallery data has no sample file or conversion 
   assert.equal(app.alerts.length, 0);
 });
 
-test('Gallery sends the selected filename, duration and size, preserving the selection on cancel', async () => {
+test('Home opens the gallery preview and choosing a format shows the notice without starting a conversion', async () => {
   const results = [
     { canceled: false, assets: [{ type: 'video', uri: 'file:///aula.mov', fileName: 'aula.mov', duration: 3723000, fileSize: 2048 }] },
     { canceled: true },
@@ -82,7 +83,15 @@ test('Gallery sends the selected filename, duration and size, preserving the sel
     } },
   });
   const routes = [];
-  const navigation = { navigate: (name, params) => routes.push([name, { ...params }]) };
+  let backs = 0;
+  const navigation = {
+    navigate: (name, params) => routes.push([name, { ...params }]),
+    replace: name => assert.fail(`Unexpected replacement: ${name}`),
+    goBack: () => { backs += 1; },
+  };
+  const home = harness('src/screens/HomeScreen.js');
+  const preview = findAll(home.render({ navigation }), 'Card').find(card => card.props.accessibilityLabel.includes('Prévia'));
+  preview.props.onPress();
   const findButton = title => findAll(app.render({ navigation }), 'Button').find(button => button.props.title === title);
   assert.equal(findButton('Continuar').props.disabled, true);
   await findButton('Abrir galeria').props.onPress();
@@ -92,5 +101,36 @@ test('Gallery sends the selected filename, duration and size, preserving the sel
   assert.equal(findButton('Continuar').props.disabled, false);
   await findButton('Abrir galeria').props.onPress();
   assert.equal(app.alerts[0][0], 'Não foi possível abrir a galeria');
-  assert.deepEqual(routes, [['FormatChoice', { videoName: 'aula.mov', videoDetails: '1:02:03 • 2 KB' }]]);
+  const choice = harness('src/screens/FormatChoiceScreen.js');
+  const format = choice.render({ navigation, route: { params: routes[1][1] } });
+  findAll(format, 'Pressable').find(p => p.props.accessibilityLabel === 'Converter para áudio').props.onPress();
+  assert.match(choice.alerts[0][1], /extração de áudio ainda não está disponível/);
+  assert.deepEqual(routes, [
+    ['ConvertGalleryVideo', {}],
+    ['FormatChoice', { videoName: 'aula.mov', videoDetails: '1:02:03 • 2 KB' }],
+  ]);
+  findAll(format, 'Header')[0].props.onBack();
+  findAll(app.render({ navigation }), 'Header')[0].props.onBack();
+  assert.equal(backs, 2);
+});
+
+test('Legacy conversion routes ignore progress, invented output and file callbacks', () => {
+  let backs = 0;
+  const action = () => assert.fail('Invoked an action for an unavailable conversion');
+  const navigation = { navigate: action, replace: action, goBack: () => { backs += 1; } };
+  const props = {
+    navigation, route: { params: { progress: 100, fileName: 'inventado.mp3', fileDetails: '4.1 MB' } },
+    progress: 100, onComplete: action, onDownload: action, onOpenFile: action,
+  };
+  for (const step of ['Progress', 'Complete']) {
+    const app = harness(`src/screens/Conversion${step}Screen.js`);
+    const root = app.render(props);
+    const tree = typeof root.type === 'function' ? root.type(root.props) : root;
+    assert.match(textContent(tree), /extração de áudio ainda não está disponível/);
+    assert.doesNotMatch(textContent(tree), /100%|inventado\.mp3|4\.1 MB|sucesso/i);
+    assert.equal(findAll(tree, 'Button').length, 0);
+    assert.equal(findAll(tree, 'ProgressBar').length, 0);
+    findAll(tree, 'Header')[0].props.onBack();
+  }
+  assert.equal(backs, 2);
 });

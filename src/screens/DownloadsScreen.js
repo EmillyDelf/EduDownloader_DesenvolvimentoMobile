@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { FlatList, Image, Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Header from '../components/Header';
@@ -10,6 +10,7 @@ import LoadingIndicator from '../components/LoadingIndicator';
 import ErrorMessage from '../components/ErrorMessage';
 import BottomNavigation from '../components/BottomNavigation';
 import ConfirmationDialog from '../components/ConfirmationDialog';
+import useAsyncLock from '../hooks/useAsyncLock';
 import { getResponsiveContentStyle, globalStyles, responsive } from '../styles';
 import { FileAvailability, FileFilters, FileIcon, FileStatus } from './FileScreenParts';
 import { filterDownloads, formatFileSize, formatLibraryDate, formatPageCount, getFileFormat, getFileKind, isFileAvailable } from './fileScreenUtils';
@@ -51,8 +52,8 @@ export default function DownloadsScreen({
   const [openError, setOpenError] = useState('');
   const [expandedId, setExpandedId] = useState(null);
   const [pendingAction, setPendingAction] = useState(null);
-  const confirmationLock = useRef(false);
-  const opening = useRef(false);
+  const { run: runConfirmation } = useAsyncLock();
+  const { run: runOpen } = useAsyncLock();
   const filtered = filterDownloads(items, query, kind);
   const hasNavigation = typeof onTabPress === 'function';
 
@@ -61,28 +62,29 @@ export default function DownloadsScreen({
     setKind('all');
   }
 
-  async function openItem(item) {
-    if (opening.current) return;
-    opening.current = true;
-    setOpenError('');
-    try { await onOpenItem(item); }
-    catch { setOpenError('Não foi possível abrir o arquivo. Verifique sua disponibilidade e o aplicativo compatível.'); }
-    finally { opening.current = false; }
+  function openItem(item) {
+    return runOpen(async () => {
+      setOpenError('');
+      try {
+        await onOpenItem(item);
+      } catch {
+        setOpenError('Não foi possível abrir o arquivo. Verifique sua disponibilidade e o aplicativo compatível.');
+      }
+    });
   }
 
-  async function confirmAction() {
-    if (!pendingAction || confirmationLock.current) return;
+  function confirmAction() {
+    if (!pendingAction) return;
     const { item, action } = pendingAction;
-    confirmationLock.current = true;
-    setPendingAction(null);
-    setOpenError('');
-    try {
-      if (await (action === 'delete' ? onDeleteFile : onRemoveItem)(item)) setExpandedId(null);
-    } catch {
-      setOpenError(action === 'delete' ? 'Não foi possível excluir o arquivo.' : 'Não foi possível remover o registro.');
-    } finally {
-      confirmationLock.current = false;
-    }
+    return runConfirmation(async () => {
+      setPendingAction(null);
+      setOpenError('');
+      try {
+        if (await (action === 'delete' ? onDeleteFile : onRemoveItem)(item)) setExpandedId(null);
+      } catch {
+        setOpenError(action === 'delete' ? 'Não foi possível excluir o arquivo.' : 'Não foi possível remover o registro.');
+      }
+    });
   }
 
   function renderDownload({ item }) {

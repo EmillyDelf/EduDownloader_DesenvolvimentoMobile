@@ -21,17 +21,16 @@ A proposta consiste em reunir funcionalidades de download de mídias, organizaç
 - Integração com backend para processamento de mídias de origens suportadas.
 - Acompanhamento do progresso das operações.
 - Cancelamento de operações quando suportado.
-- Verificação de integridade dos arquivos recebidos.
+- Validação de formato e tamanho. A transferência remota normal também verifica SHA-256.
 - Armazenamento local dos arquivos concluídos.
 
-### Conversão de vídeos
+### Prévia da conversão de vídeos da galeria
 
 - Seleção de vídeos da galeria do dispositivo.
 - Exibição de informações disponíveis sobre o arquivo selecionado.
 - Interface para escolha da qualidade de áudio.
-- Fluxo visual de acompanhamento da conversão.
 
-**Status:** o processamento e a exportação reais do áudio ainda estão pendentes de integração. A interface existente não representa uma conversão efetivamente concluída.
+Ao tocar em **Converter para áudio**, a prévia informa que a extração ainda está indisponível. O processamento real e a exportação do áudio ficam para uma versão futura.
 
 ### Criação de PDF
 
@@ -69,6 +68,10 @@ A proposta consiste em reunir funcionalidades de download de mídias, organizaç
 - Abertura de arquivos disponíveis.
 - Exclusão de registros com confirmação.
 
+### Perfil
+
+O perfil local apresenta Ajuda e Sobre. As opções de armazenamento detalhado e qualidade padrão indicam que ainda estão em integração.
+
 ## Tecnologias utilizadas
 
 | Tecnologia | Aplicação |
@@ -93,7 +96,7 @@ A proposta consiste em reunir funcionalidades de download de mídias, organizaç
 
 ## Arquitetura do projeto
 
-O projeto utiliza uma arquitetura dividida entre aplicação mobile e backend independente.
+O aplicativo gera PDFs e guarda os arquivos e registros de Downloads e Histórico localmente no dispositivo. Links diretos de mídia podem ser baixados pelo aplicativo. Para origens remotas suportadas que exigem análise e processamento, o FastAPI gerencia a tarefa e entrega o resultado verificado, que o aplicativo salva na mesma biblioteca local.
 
 - **Frontend:** responsável pela interface, navegação, seleção de arquivos, gerenciamento da biblioteca e interação com os serviços.
 - **Backend:** responsável pela análise de mídias, processamento, gerenciamento de tarefas e disponibilização dos resultados verificados.
@@ -245,7 +248,7 @@ Essas variáveis representam configurações públicas de conexão. **Não coloq
 
 A credencial de acesso ao backend é informada na própria aplicação e mantida em memória durante a sessão.
 
-Para acesso por dispositivo físico, utilize uma conexão HTTPS confiável, conforme as instruções do backend.
+Para homologação via USB, use uma conexão por `adb reverse`, com o Metro e a API em loopback. Para acesso pela rede, use uma origem HTTPS confiável. [Roteiro Android](docs/ESTABILIZACAO_FINAL_PRE_APRESENTACAO.md#10-ambiente-de-homologação-android)
 
 ## Identidade visual
 
@@ -332,7 +335,14 @@ O projeto possui testes automatizados para verificar componentes, navegação, c
 Para executar os testes JavaScript:
 
 ```bash
-node --test tests/*.test.cjs
+npm test
+```
+
+Os comandos abaixo verificam o lint do aplicativo e a formatação do código JavaScript e das configurações.
+
+```bash
+npm run lint
+npm run format:check
 ```
 
 Para executar os testes Python do backend, após instalar as dependências e configurar os motores necessários:
@@ -348,15 +358,17 @@ Os testes automatizados devem ser complementados por validações em dispositivo
 
 O projeto adota mecanismos de proteção para operações de mídia e gerenciamento de arquivos, incluindo:
 
-- Autenticação nas requisições ao backend.
-- Validação de origens e destinos permitidos.
-- Limites de tamanho e duração de arquivos.
-- Controle de concorrência das operações.
-- Verificação de integridade por SHA-256.
-- Armazenamento local em diretórios gerenciados pela aplicação.
-- Tratamento de arquivos temporários e operações incompletas.
+- Autenticação Bearer e cotas por cliente autenticado. A análise tem uma cota própria.
+- Validação de origens e endereços de destino no backend, com DNS validado e conexão pelo IP aprovado.
+- Limite de 12 KiB no corpo das requisições POST da API, além de limites de tamanho, duração e concorrência das tarefas.
+- Inspeção com FFprobe e amostras de decodificação no backend. Os MP3 transcodificados também passam por uma checagem de cabeçalho, e o gerador de PDF confere a assinatura da imagem JPEG intermediária antes de entregá-la à biblioteca pdf-lib.
+- Verificação de SHA-256 na transferência remota normal. O download direto e alguns caminhos de recuperação têm validação de formato ou tamanho.
+- Armazenamento do app em diretórios gerenciados localmente. O backend confere o arquivo regular e exclusivo da tarefa antes de publicar e entregar o resultado.
+- Limpeza de temporários e respostas genéricas para falhas HTTP inesperadas antes do início da resposta. Os erros operacionais conhecidos mantêm seus códigos.
 
 A disponibilização do backend em rede deve utilizar HTTPS, controle de acesso e gerenciamento adequado de credenciais.
+
+[Relatório da integração final da equipe](docs/INTEGRACAO_FINAL_EQUIPE.md)
 
 ## Desenvolvimento
 

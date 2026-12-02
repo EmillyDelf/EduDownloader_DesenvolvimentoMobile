@@ -65,7 +65,7 @@ export default function ProfileScreen({
       icon: helpIcon,
       onPress: onPressHelp,
       fallbackTitle: 'Ajuda',
-      fallbackMessage: 'Use as abas inferiores para baixar mídias, converter vídeos da galeria, gerar PDFs e consultar seu histórico.',
+      fallbackMessage: 'Use a tela inicial para baixar mídias, abrir a prévia de conversão da galeria e gerar PDFs. Consulte seus arquivos em Downloads e Histórico.',
     },
     {
       id: 'about',

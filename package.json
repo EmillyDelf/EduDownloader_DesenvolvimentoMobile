@@ -23,7 +23,15 @@
     "react-native-safe-area-context": "~5.11.1",
     "react-native-screens": "~4.30.1"
   },
+  "devDependencies": {
+    "eslint": "9.39.5",
+    "eslint-config-expo": "58.0.4",
+    "prettier": "3.8.1"
+  },
   "scripts": {
+    "test": "node --test --test-concurrency=2 tests/*.test.cjs",
+    "lint": "eslint App.js index.js src",
+    "format:check": "prettier --check App.js index.js src scripts tests eslint.config.js .prettierrc.json app.json package.json",
     "start": "expo start",
     "android": "expo start --android",
     "ios": "expo start --ios",

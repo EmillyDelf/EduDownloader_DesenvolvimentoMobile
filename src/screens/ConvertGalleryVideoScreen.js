@@ -130,7 +130,7 @@ export default function ConvertGalleryVideoScreen({ navigation }) {
                 },
               ]}
             >
-              Selecione um vídeo e confira as opções de áudio. A conversão ainda está pendente.
+              Prévia da conversão. Selecione um vídeo e confira as opções de áudio. A extração está em desenvolvimento.
             </Text>
           </View>
 

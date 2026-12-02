@@ -28,6 +28,31 @@ def invalid():
     return ServiceError("UNVERIFIED_FILE", "A saída não corresponde a um arquivo de mídia completo e verificável.", 502)
 
 
+def has_mp3_header(path: Path) -> bool:
+    with path.open("rb") as handle:
+        header = handle.read(10)
+        if not header.startswith(b"ID3"):
+            frame = header[:4]
+        else:
+            if len(header) < 10 or header[3] not in (2, 3, 4) or any(byte & 0x80 for byte in header[6:10]):
+                return False
+            a, b, c, d = header[6:10]
+            size = (a << 21) | (b << 14) | (c << 7) | d
+            # Only ID3v2.4 defines a footer, whose size is not counted in the tag body.
+            footer_size = 10 if header[3] == 4 and header[5] & 0x10 else 0
+            handle.seek(10 + size + footer_size)
+            frame = handle.read(4)
+    return (
+        len(frame) == 4
+        and frame[0] == 0xff
+        and frame[1] & 0xe0 == 0xe0
+        and frame[1] & 0x18 != 0x08
+        and frame[1] & 0x06 == 0x02
+        and frame[2] & 0xf0 != 0xf0
+        and frame[2] & 0x0c != 0x0c
+    )
+
+
 class MediaProcessor:
     def __init__(self, engine):
         self.engine = engine
@@ -131,6 +156,8 @@ class MediaProcessor:
                     or option.audio_codec and audio["codec_name"] != option.audio_codec):
                 raise invalid()
         elif "mp3" not in formats or audio is None or audio["codec_name"] != "mp3" or video is not None:
+            raise invalid()
+        elif plan.option.operation != "original" and not has_mp3_header(candidate):
             raise invalid()
         bits = numeric(audio.get("bit_rate") or general.get("bit_rate")) if audio else None
         if plan.audio_bitrate and (bits is None or abs(bits / 1000 - plan.audio_bitrate) > 8):

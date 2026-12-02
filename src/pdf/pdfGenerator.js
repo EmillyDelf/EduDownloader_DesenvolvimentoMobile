@@ -86,6 +86,9 @@ export async function generatePdf({ images, settings, onProgress = () => {} }) {
     const jpegFile = new File(jpeg.uri);
     try {
       const bytes = await jpegFile.bytes();
+      if (bytes.length < 3 || bytes[0] !== 0xff || bytes[1] !== 0xd8 || bytes[2] !== 0xff) {
+        throw new Error('A imagem convertida não possui uma assinatura JPEG válida.');
+      }
       const embedded = await pdf.embedJpg(bytes);
       const page = pdf.addPage([pageWidth, pageHeight]);
       page.drawImage(embedded, calculateImagePlacement(

@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 import math
+import ntpath
 import re
 import unicodedata
 
@@ -10,7 +11,6 @@ from .security import parse_url
 
 EXTENSIONS = {"mp4", "m4a", "mp3", "webm", "mkv", "ogg", "opus", "wav", "aac", "mov"}
 ENCODED_ID = re.compile(r"[a-zA-Z0-9_.-]{1,80}\Z")
-WINDOWS_DEVICES = {"CON", "PRN", "AUX", "NUL", *(f"{prefix}{i}" for prefix in ("COM", "LPT") for i in range(1, 10))}
 
 
 def positive(value):
@@ -29,7 +29,7 @@ def title(value, fallback="Mídia"):
         char if unicodedata.category(char)[0] != "C" and char not in '<>:"/\\|?*' else "_"
         for char in unicodedata.normalize("NFC", value)[:160]
     ).strip(" ._")
-    if clean.partition(".")[0].upper() in WINDOWS_DEVICES:
+    if ntpath.isreserved(clean):
         return "_" + clean
     return clean or fallback
 

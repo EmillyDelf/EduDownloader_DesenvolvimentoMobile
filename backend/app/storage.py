@@ -3,6 +3,7 @@ import os
 from pathlib import Path
 import re
 import shutil
+import stat
 
 from .errors import ServiceError
 
@@ -58,8 +59,18 @@ class Storage:
 
     def assert_workspace(self, path):
         if (path.parent != self.root or not WORKSPACE.fullmatch(path.name)
-                or path.is_symlink() or path.is_junction() or not path.resolve().is_relative_to(self.root)):
+                or self.root.is_symlink() or self.root.is_junction()
+                or path.is_symlink() or path.is_junction() or path.resolve().parent != self.root):
             raise RuntimeError("Diretório temporário fora do espaço de trabalho")
+
+    def result_info(self, directory: Path, result: Path):
+        self.assert_workspace(directory)
+        if result.parent != directory or result.name not in {"result.mp4", "result.mp3"}:
+            raise RuntimeError("Resultado fora do espaço de trabalho da tarefa")
+        info = result.lstat()
+        if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+            raise RuntimeError("Resultado deve ser um arquivo regular e exclusivo da tarefa")
+        return info
 
     def remove(self, path):
         self.assert_workspace(path)
@@ -111,7 +122,10 @@ class Storage:
             if result is None:
                 self.remove(directory)
             else:
-                self.assert_workspace(directory)
+                try:
+                    self.result_info(directory, result)
+                except (OSError, RuntimeError):
+                    raise ServiceError("UNVERIFIED_FILE", "A saída não é um arquivo válido da tarefa.", 502) from None
                 for entry in directory.iterdir():
                     if entry != result:
                         if entry.is_dir() and not (entry.is_symlink() or entry.is_junction()):

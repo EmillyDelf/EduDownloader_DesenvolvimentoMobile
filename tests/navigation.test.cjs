@@ -166,7 +166,7 @@ test('Gallery screen labels pending conversion honestly and leaves Continue disa
   const continueAfterCancel = findAll(app.render({ navigation }), 'Button').find(button => button.props.title === 'Continuar');
   assert.equal(continueAfterCancel.props.disabled, true);
   continueAfterCancel.props.onPress();
-  assert.ok(textContent(tree).includes('A conversão ainda está pendente'));
+  assert.ok(textContent(tree).includes('A extração está em desenvolvimento'));
   assert.ok(textContent(tree).includes('Formatos previstos'));
   assert.equal(findAll(tree, 'BottomNavigation').length, 0);
   assert.equal(Array.from(tree.props.edges).includes('bottom'), true);

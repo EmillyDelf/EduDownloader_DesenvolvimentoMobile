@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { Image, Pressable, SectionList, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Header from '../components/Header';
@@ -8,6 +8,7 @@ import LoadingIndicator from '../components/LoadingIndicator';
 import ErrorMessage from '../components/ErrorMessage';
 import BottomNavigation from '../components/BottomNavigation';
 import ConfirmationDialog from '../components/ConfirmationDialog';
+import useAsyncLock from '../hooks/useAsyncLock';
 import { getResponsiveContentStyle, globalStyles, responsive } from '../styles';
 import { FileAvailability, FileFilters, FileIcon, FileStatus } from './FileScreenParts';
 import { formatPageCount, formatRecordTime, getFileFormat, getHistorySections, getStatusLabel, isFileAvailable } from './fileScreenUtils';
@@ -43,35 +44,37 @@ export default function HistoryScreen({
   const [pendingDelete, setPendingDelete] = useState(null);
   const [deletingId, setDeletingId] = useState(null);
   const [localError, setLocalError] = useState('');
-  const deleteLock = useRef(false);
-  const openLock = useRef(false);
+  const { run: runDelete, isLocked: isDeleting } = useAsyncLock();
+  const { run: runOpen } = useAsyncLock();
   const sections = getHistorySections(items, activityType, referenceDate);
   const hasNavigation = typeof onTabPress === 'function';
 
-  async function openItem(item) {
-    if (openLock.current) return;
-    openLock.current = true;
-    setLocalError('');
-    try { await onOpenItem(item); }
-    catch { setLocalError('Não foi possível abrir o arquivo. Verifique se ele existe e se há um aplicativo compatível.'); }
-    finally { openLock.current = false; }
+  function openItem(item) {
+    return runOpen(async () => {
+      setLocalError('');
+      try {
+        await onOpenItem(item);
+      } catch {
+        setLocalError('Não foi possível abrir o arquivo. Verifique se ele existe e se há um aplicativo compatível.');
+      }
+    });
   }
 
-  async function confirmDelete() {
-    if (!pendingDelete || deleteLock.current || typeof onDeleteItem !== 'function') return;
+  function confirmDelete() {
+    if (!pendingDelete || typeof onDeleteItem !== 'function') return;
     const item = pendingDelete;
-    deleteLock.current = true;
-    setPendingDelete(null);
-    setDeletingId(item.id);
-    setLocalError('');
-    try {
-      if (await onDeleteItem(item) === false) throw new Error('Deletion was not confirmed');
-    } catch {
-      setLocalError('Não foi possível excluir o registro. Ele foi preservado. Tente novamente.');
-    } finally {
-      deleteLock.current = false;
-      setDeletingId(null);
-    }
+    return runDelete(async () => {
+      setPendingDelete(null);
+      setDeletingId(item.id);
+      setLocalError('');
+      try {
+        if (await onDeleteItem(item) === false) throw new Error('Deletion was not confirmed');
+      } catch {
+        setLocalError('Não foi possível excluir o registro. Ele foi preservado. Tente novamente.');
+      } finally {
+        setDeletingId(null);
+      }
+    });
   }
 
   function renderRecord({ item }) {
@@ -103,7 +106,7 @@ export default function HistoryScreen({
                 <Button title='Excluir' variant='link' size='sm' fullWidth={false} style={styles.historyDelete} textStyle={styles.deleteLabel}
                   accessibilityLabel={`Excluir registro de ${item.name}`}
                   disabled={deletingId === item.id || deletingIds.includes(item.id)}
-                  onPress={() => { if (!deleteLock.current && !deletingIds.includes(item.id)) setPendingDelete(item); }} />
+                  onPress={() => { if (!isDeleting() && !deletingIds.includes(item.id)) setPendingDelete(item); }} />
               ) : null}
               <FileStatus status={item.status} />
             </View>
@@ -168,7 +171,7 @@ export default function HistoryScreen({
         title='Excluir registro do histórico?'
         description='Somente este registro será removido. O arquivo físico no dispositivo será preservado.'
         confirmLabel='Excluir registro' cancelLabel='Manter registro'
-        onConfirm={confirmDelete} onCancel={() => { if (!deleteLock.current) setPendingDelete(null); }} />
+        onConfirm={confirmDelete} onCancel={() => { if (!isDeleting()) setPendingDelete(null); }} />
     </View>
   );
 }

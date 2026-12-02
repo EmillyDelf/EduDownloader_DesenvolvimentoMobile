@@ -85,13 +85,13 @@ export default function HomeScreen({ navigation, onTabPress }) {
           <Card
             variant='soft'
             onPress={() => navigation?.navigate('ConvertGalleryVideo')}
-            accessibilityLabel='Converter vídeo. Transforme vídeos da galeria em áudio'
+            accessibilityLabel='Converter vídeo. Prévia da conversão de vídeos da galeria'
             style={styles.secondaryActionCard}
           >
             <View style={styles.cardRow}>
               <View style={styles.cardTextGroup}>
                 <Text style={titleStyle}>Converter vídeo</Text>
-                <Text style={subtitleStyle}>Transforme vídeos da galeria em áudio</Text>
+                <Text style={subtitleStyle}>Prévia da conversão de vídeos da galeria</Text>
               </View>
               <Text accessible={false} style={arrowStyle}>→</Text>
             </View>

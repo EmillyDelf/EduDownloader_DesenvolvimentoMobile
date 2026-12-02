@@ -94,7 +94,13 @@ Consulte a tarefa periodicamente. Quando `status` for `completed`, faça GET em 
 
 Os erros usam `{"error":{"code":"...","message":"..."}}`. Entre os códigos estão `INVALID_URL`, `DESTINATION_BLOCKED`, `NO_SUPPORTED_FORMAT`, `QUEUE_FULL`, `TASK_TIMEOUT`, `NO_SPACE`, `UNVERIFIED_FILE` e `ENGINE_UNAVAILABLE`. A API devolve caminho HTTP relativo e metadados, sem expor a localização no disco ou as URLs internas das streams. Campos desconhecidos chegam como `null`.
 
+Falhas HTTP inesperadas antes do início da resposta retornam `INTERNAL_ERROR` com status 500. O evento de diagnóstico registra o modelo da rota e o tipo de erro. Uma falha durante a transferência encerra a resposta em andamento e o cliente pode usar o fluxo de recuperação. Os erros operacionais e as respostas 401 e 429 continuam com seus códigos e cabeçalhos.
+
 ## Operação e limites
+
+A API aplica duas cotas em memória por identidade autenticada, uma para requisições protegidas em geral e outra para análise. A criação e o cancelamento de tarefas, as consultas de progresso e as requisições Range usam a cota geral. O ajuste padrão é de 120 requisições e 10 análises por minuto por cliente. A fila, a concorrência e o corpo POST de até 12 KiB têm limites próprios.
+
+Antes de publicar e entregar o resultado, o backend confere que o arquivo regular pertence à área de trabalho da tarefa e possui um único vínculo. A entrega também confere o tamanho. FFprobe, as amostras de decodificação e o SHA-256 continuam na verificação de mídia. MP3 transcodificado recebe uma checagem adicional de cabeçalho MPEG Layer III, com suporte a tags ID3v2. O nome de exibição mantém caracteres Unicode e é protegido contra nomes reservados no Windows.
 
 Para a homologação de MP3, correlacione os eventos pelo identificador do job. O comando `python -m app.main` registra `stream_transfer` com formato de origem, codec, canais, bytes observados, duração e taxa média, `ffmpeg_conversion` com formato, bitrate de saída e duração do processo do FFmpeg, e `job_verification` com o tempo da verificação. Em caso de erro, `job_failed` informa código, fase e orçamento. Os eventos omitem URLs, caminhos e credenciais. A limpeza que precisa ser repetida é registrada em `job_cleanup_deferred`.
 

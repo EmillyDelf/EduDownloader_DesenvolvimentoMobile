@@ -222,6 +222,18 @@ class JobManager:
         for job in list(self.queue):
             self.cancel(job)
 
+    async def clean_cancelled_workspace(self, directory):
+        # Windows can briefly deny deletion while the handles of stopped processes are released.
+        for delay in (0.05, 0.1, 0.2):
+            try:
+                self.storage.finish(directory)
+                return
+            except PermissionError as error:
+                if getattr(error, "winerror", None) not in (32, 33):  # Sharing or lock violation
+                    raise
+                await asyncio.sleep(delay)
+        self.storage.finish(directory)
+
     async def run(self, job):
         result = None
         failure = None
@@ -250,7 +262,10 @@ class JobManager:
             failure = ServiceError("INTERNAL_ERROR", "Não foi possível concluir a tarefa.", 500)
         if status != "completed":
             try:
-                self.storage.finish(job.directory)
+                if status == "cancelled":
+                    await self.clean_cancelled_workspace(job.directory)
+                else:
+                    self.storage.finish(job.directory)
             except (OSError, RuntimeError) as error:
                 job.cleanup_pending = True
                 LOG.error("job_cleanup_deferred job=%s phase=%s original_code=%s error_type=%s",
@@ -262,7 +277,11 @@ class JobManager:
     def acquire_file(self, job):
         if job.status != "completed" or job.path is None or job.file is None:
             raise ServiceError("FILE_NOT_READY", "O arquivo ainda não está disponível.", 409)
-        if not job.path.is_file() or job.path.is_symlink() or job.path.stat().st_size != job.file.size_bytes:
+        try:
+            size = self.storage.result_info(job.directory, job.path).st_size
+        except (OSError, RuntimeError):
+            size = None
+        if size != job.file.size_bytes:
             raise ServiceError("FILE_UNAVAILABLE", "O arquivo concluído não está disponível.", 410)
         job.readers += 1
         return job.path

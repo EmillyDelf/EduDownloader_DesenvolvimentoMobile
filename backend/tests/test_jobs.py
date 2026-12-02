@@ -1,4 +1,5 @@
 import asyncio
+from contextlib import ExitStack
 import ctypes
 from ctypes import wintypes
 from dataclasses import replace
@@ -75,6 +76,58 @@ def test_cancel_during_real_ffmpeg_processing(api):
         final, _ = terminal(client, job["id"])
         assert final["status"] == "cancelled"
         assert_clean(client, job["id"])
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Windows file sharing rules")
+@pytest.mark.parametrize("release_after_first_attempt", [True, False], ids=["transient", "persistent"])
+def test_cancel_with_locked_workspace(api, monkeypatch, release_after_first_attempt):
+    with api(retain_seconds=10) as client, ExitStack() as resources:
+        manager = client.app.state.manager
+        execute = manager.engine.execute
+        remove = manager.storage.remove
+        sharing_errors = []
+        locked_file = None
+
+        async def working(job, guard):
+            nonlocal locked_file
+            locked_file = resources.enter_context((job.directory / "input.part").open("wb"))
+            job.stage("downloading")
+            job.stage("processing")
+            await job.stop.wait()
+            raise Cancelled
+
+        def remove_workspace(directory):
+            try:
+                remove(directory)
+            except PermissionError as error:
+                sharing_errors.append(error.winerror)
+                if release_after_first_attempt:
+                    asyncio.get_running_loop().call_soon(locked_file.close)
+                raise
+
+        monkeypatch.setattr(manager.engine, "execute", working)
+        monkeypatch.setattr(manager.storage, "remove", remove_workspace)
+
+        job = start(client, analyze(client, "combined.mp4"), "mp4-original")
+        wait_for(client, job["id"], lambda state: state["status"] == "processing")
+        client.post(f"{BASE}/jobs/{job['id']}/cancel")
+        final, _ = terminal(client, job["id"])
+        assert sharing_errors and set(sharing_errors) == {32}
+        assert final["file"] is None
+        if release_after_first_attempt:
+            assert len(sharing_errors) == 1
+            assert final["status"] == "cancelled"
+            assert_clean(client, job["id"])
+        else:
+            assert len(sharing_errors) == 4
+            assert final["status"] == "failed" and final["error"]["code"] == "CLEANUP_FAILED"
+            assert manager.jobs[UUID(job["id"])].cleanup_pending
+            assert client.get(f"{BASE}/jobs/{job['id']}/file").status_code == 409
+            locked_file.close()
+
+        monkeypatch.setattr(manager.engine, "execute", execute)
+        next_job = start(client, analyze(client, "combined.mp4"), "mp4-original")
+        assert terminal(client, next_job["id"])[0]["status"] == "completed"
 
 
 @pytest.mark.parametrize(("name", "error"), [

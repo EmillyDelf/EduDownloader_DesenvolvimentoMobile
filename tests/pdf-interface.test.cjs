@@ -12,12 +12,12 @@ const images = (count, offset = 0) => Array.from({ length: count }, (_, index) =
 const upload = tree => findAll(tree, 'Pressable').find(node => node.props.accessibilityLabel === 'Selecionar imagens da galeria');
 const continueButton = tree => findAll(tree, 'Button').find(node => node.props.title === 'Continuar');
 
-function pickerHarness({ initialImages = [], results = [], permission = { granted: true }, launch } = {}) {
+function pickerHarness({ initialImages = [], results = [], launch } = {}) {
   const requests = [];
   let permissionRequests = 0;
   let resultIndex = 0;
   const imagePicker = {
-    async requestMediaLibraryPermissionsAsync() { permissionRequests += 1; return permission; },
+    async requestMediaLibraryPermissionsAsync() { permissionRequests += 1; return { granted: false }; },
     async launchImageLibraryAsync(options) {
       requests.push(options);
       if (launch) return launch(options);
@@ -73,7 +73,8 @@ test('Repeated gallery rounds request remaining slots and enforce 20 even when t
   continueButton(page.render()).props.onPress();
   assert.equal(page.continued[0].length, 20);
   await upload(page.render()).props.onPress();
-  assert.equal(page.permissionRequests, 2, 'A full selection does not reopen the native picker');
+  assert.equal(page.requests.length, 2, 'A full selection does not reopen the native picker');
+  assert.equal(page.permissionRequests, 0, 'The system picker does not need a library-wide permission');
 });
 
 test('Removing a selected thumbnail frees a slot and preserves order when adding another image', async () => {
@@ -88,16 +89,20 @@ test('Removing a selected thumbnail frees a slot and preserves order when adding
   assert.equal(page.updates.at(-1).at(-1).uri, 'file:///selected-20.jpg');
 });
 
-test('Denied permission and picker cancellation preserve existing selection without callbacks', async () => {
+test('Native picker errors and cancellation preserve existing selection without callbacks', async () => {
   const selected = images(2);
-  const denied = pickerHarness({ initialImages: selected, permission: { granted: false } });
+  const denied = pickerHarness({ initialImages: selected, launch: () => { throw new Error('access denied'); } });
   await upload(denied.render()).props.onPress();
-  assert.equal(denied.requests.length, 0);
+  assert.equal(denied.requests.length, 1);
+  assert.equal(denied.permissionRequests, 0);
   assert.equal(denied.updates.length, 0);
-  assert.equal(denied.app.alerts[0][0], 'Permissão necessária');
+  assert.equal(denied.app.alerts[0][0], 'Não foi possível selecionar imagens');
   assert.equal(upload(denied.render()).props.disabled, false);
+  continueButton(denied.render()).props.onPress();
+  assert.deepEqual(uris(denied.continued[0]), uris(selected));
   const canceled = pickerHarness({ initialImages: selected });
   await upload(canceled.render()).props.onPress();
+  assert.equal(canceled.permissionRequests, 0);
   assert.equal(canceled.updates.length, 0);
   continueButton(canceled.render()).props.onPress();
   assert.deepEqual(uris(canceled.continued[0]), uris(selected));

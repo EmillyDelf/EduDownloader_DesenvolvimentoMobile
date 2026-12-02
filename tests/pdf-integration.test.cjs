@@ -6,6 +6,9 @@ const pdfLib = require('pdf-lib');
 const { harness, findAll } = require('./helpers/mobileHarness.cjs');
 
 const jpegBytes = fs.readFileSync(path.join(__dirname, 'fixtures/pdf-page.jpg'));
+// Exercise a JPEG view whose backing buffer starts before the JPEG signature.
+const offsetJpeg = Buffer.alloc(jpegBytes.length + 1).subarray(1);
+jpegBytes.copy(offsetJpeg);
 const images = [
   { uri: 'file:///gallery/wide.png', width: 4200, height: 2100 },
   { uri: 'file:///gallery/tall.jpg', width: 1800, height: 4000 },
@@ -13,7 +16,7 @@ const images = [
 const settings = { name: 'Relatório de aula', pageSize: 'Legal', orientation: 'landscape', margin: 15 };
 const findButton = (tree, title) => findAll(tree, 'Button').find(node => node.props.title === title);
 
-function pdfHarness({ truncateWrite = false, failRead = false } = {}) {
+function pdfHarness({ truncateWrite = false, failRead = false, converted = offsetJpeg } = {}) {
   const files = new Map(images.map(image => [image.uri, jpegBytes]));
   const directories = new Set();
   const manipulations = [];
@@ -30,7 +33,7 @@ function pdfHarness({ truncateWrite = false, failRead = false } = {}) {
     get size() { return files.get(this.uri)?.length; }
     async bytes() {
       if (failRead) throw new Error('unreadable file');
-      return files.get(this.uri);
+      return Uint8Array.from(files.get(this.uri));
     }
     create() {
       assert.equal(this.exists, false, 'An existing file must never be overwritten');
@@ -55,7 +58,7 @@ function pdfHarness({ truncateWrite = false, failRead = false } = {}) {
             async saveAsync({ format }) {
               assert.equal(format, 'jpeg');
               const uri = `file:///cache/${index}.jpg`;
-              files.set(uri, jpegBytes);
+              files.set(uri, converted);
               return { uri };
             },
             release() { releases++; },
@@ -118,6 +121,18 @@ test('PDF read and incomplete-write failures never report completion or leave pa
     assert.deepEqual([...job.files.keys()], images.map(image => image.uri));
     assert.equal(job.releases, options.failRead ? 2 : 4);
   }
+});
+
+test('PDF rejects invalid JPEG output and discards the intermediate file', async () => {
+  const job = pdfHarness({ converted: Uint8Array.of(0x89, 0x50, 0x4e, 0x47) });
+  const updates = [];
+  await assert.rejects(
+    job.generatePdf({ images, settings, onProgress: ({ progress }) => updates.push(progress) }),
+    /não possui uma assinatura JPEG válida/,
+  );
+  assert.deepEqual(updates, []);
+  assert.deepEqual([...job.files.keys()], images.map(image => image.uri));
+  assert.equal(job.releases, 2);
 });
 
 test('PDF settings submit selected values only for a nonempty name, valid margins and available images', () => {
