@@ -3,11 +3,23 @@ import { MediaError, transferProgress } from './mediaContracts';
 
 const abortError = () => new MediaError('ABORTED', 'Acompanhamento interrompido.');
 const recoverableCodes = new Set([
-  'BACKEND_NETWORK', 'BACKEND_TIMEOUT', 'BACKEND_SESSION', 'UNAUTHORIZED', 'RATE_LIMIT', 'QUEUE_FULL',
-  'INCOMPLETE_DOWNLOAD', 'LOCAL_STORAGE', 'NO_LOCAL_SPACE', 'CHECKSUM_MISMATCH', 'INVALID_FILE', 'STORAGE_WRITE', 'BACKEND_PAUSED',
+  'BACKEND_NETWORK',
+  'BACKEND_TIMEOUT',
+  'BACKEND_SESSION',
+  'UNAUTHORIZED',
+  'RATE_LIMIT',
+  'QUEUE_FULL',
+  'INCOMPLETE_DOWNLOAD',
+  'LOCAL_STORAGE',
+  'NO_LOCAL_SPACE',
+  'CHECKSUM_MISMATCH',
+  'INVALID_FILE',
+  'STORAGE_WRITE',
+  'BACKEND_PAUSED',
 ]);
-const transient = error => ['BACKEND_NETWORK', 'BACKEND_TIMEOUT', 'RATE_LIMIT'].includes(error?.code)
-  || (error?.status >= 500 && error.status <= 504);
+const transient = error =>
+  ['BACKEND_NETWORK', 'BACKEND_TIMEOUT', 'RATE_LIMIT'].includes(error?.code) ||
+  (error?.status >= 500 && error.status <= 504);
 
 function restartError(error, retry) {
   return Object.assign(new MediaError(error.code, error.message), { retryRemote: retry });
@@ -23,9 +35,18 @@ export function canResumeRemote(error) {
 
 export function waitForRetry(ms, signal) {
   return new Promise((resolve, reject) => {
-    if (signal.aborted) { reject(abortError()); return; }
-    const timer = setTimeout(() => { signal.removeEventListener('abort', abort); resolve(); }, ms);
-    function abort() { clearTimeout(timer); reject(abortError()); }
+    if (signal.aborted) {
+      reject(abortError());
+      return;
+    }
+    const timer = setTimeout(() => {
+      signal.removeEventListener('abort', abort);
+      resolve();
+    }, ms);
+    function abort() {
+      clearTimeout(timer);
+      reject(abortError());
+    }
     signal.addEventListener('abort', abort, { once: true });
   });
 }
@@ -40,7 +61,13 @@ function remoteProgress(job) {
   return null;
 }
 
-export function createRemoteJobs({ client, transfer, waitForForeground = () => {}, delay = waitForRetry, now = Date.now }) {
+export function createRemoteJobs({
+  client,
+  transfer,
+  waitForForeground = () => {},
+  delay = waitForRetry,
+  now = Date.now,
+}) {
   return {
     checkpoint: (media, option, key) => remoteCheckpoint(client, media, option, key),
     prepare(option, id, { checkpoint, onCheckpoint, onPhase, replayIntent = false }) {
@@ -53,7 +80,8 @@ export function createRemoteJobs({ client, transfer, waitForForeground = () => {
       let acknowledge;
       let localCancelled = false;
       let suspended = false;
-      const canCancel = () => !cancelRequest && (phase === 'local' || (phase === 'remote' && job?.canCancel && !job.cancelRequested));
+      const canCancel = () =>
+        !cancelRequest && (phase === 'local' || (phase === 'remote' && job?.canCancel && !job.cancelRequested));
       function report(name, progress, details) {
         onPhase({ name, progress, canCancel: canCancel(), ...details });
       }
@@ -81,28 +109,47 @@ export function createRemoteJobs({ client, transfer, waitForForeground = () => {
           if (phase === 'local') {
             localCancelled = true;
             controller.abort();
-            cancellation = new Promise(resolve => { acknowledge = resolve; });
+            cancellation = new Promise(resolve => {
+              acknowledge = resolve;
+            });
             return cancellation;
           }
           let confirm;
-          const confirmed = new Promise(resolve => { confirm = resolve; });
-          cancelRequest = client.cancel(job.id, signal).then(state => {
-            if (state.status === 'cancelled') {
-              job = state;
-              acknowledge = confirm;
-            }
-            else if (state.cancelRequested && !['completed', 'failed'].includes(state.status)) acknowledge = confirm;
-            else confirm(false);
-          }).catch(() => { confirm(false); });
-          cancellation = confirmed.finally(() => { cancellation = undefined; cancelRequest = undefined; });
+          const confirmed = new Promise(resolve => {
+            confirm = resolve;
+          });
+          cancelRequest = client
+            .cancel(job.id, signal)
+            .then(state => {
+              if (state.status === 'cancelled') {
+                job = state;
+                acknowledge = confirm;
+              } else if (state.cancelRequested && !['completed', 'failed'].includes(state.status))
+                acknowledge = confirm;
+              else confirm(false);
+            })
+            .catch(() => {
+              confirm(false);
+            });
+          cancellation = confirmed.finally(() => {
+            cancellation = undefined;
+            cancelRequest = undefined;
+          });
           return cancellation;
         },
         async start() {
           const monitorUntil = now() + 31 * 60 * 1000;
           try {
-            if (phase !== 'prepared' || !checkpoint || checkpoint.origin !== client.origin
-              || !isJobId(checkpoint.analysisId) || !isOptionId(checkpoint.optionId) || checkpoint.optionId !== option.id
-              || !isOptionId(checkpoint.key) || (checkpoint.jobId && !isJobId(checkpoint.jobId))) {
+            if (
+              phase !== 'prepared' ||
+              !checkpoint ||
+              checkpoint.origin !== client.origin ||
+              !isJobId(checkpoint.analysisId) ||
+              !isOptionId(checkpoint.optionId) ||
+              checkpoint.optionId !== option.id ||
+              !isOptionId(checkpoint.key) ||
+              (checkpoint.jobId && !isJobId(checkpoint.jobId))
+            ) {
               throw new MediaError('BACKEND_CONFIG', 'O trabalho salvo não pertence ao servidor configurado.');
             }
             phase = 'remote';
@@ -110,7 +157,10 @@ export function createRemoteJobs({ client, transfer, waitForForeground = () => {
             if (checkpoint.jobId) job = await poll(checkpoint.jobId);
             else {
               if (!Number.isFinite(checkpoint.expiresAt) || (!replayIntent && checkpoint.expiresAt <= now())) {
-                throw restartError(new MediaError('ANALYSIS_EXPIRED', 'A análise expirou. Analise o link novamente antes de baixar.'), 'analysis');
+                throw restartError(
+                  new MediaError('ANALYSIS_EXPIRED', 'A análise expirou. Analise o link novamente antes de baixar.'),
+                  'analysis',
+                );
               }
               await waitForForeground(signal);
               try {
@@ -128,12 +178,21 @@ export function createRemoteJobs({ client, transfer, waitForForeground = () => {
               if (cancelRequest) await cancelRequest;
               if (job.status === 'cancelled') throw new MediaError('CANCELLED', 'O servidor confirmou o cancelamento.');
               if (job.status === 'failed') {
-                throw restartError(job.error || new MediaError('PROCESSING_FAILED', 'O trabalho falhou no servidor.'), 'job');
+                throw restartError(
+                  job.error || new MediaError('PROCESSING_FAILED', 'O trabalho falhou no servidor.'),
+                  'job',
+                );
               }
               if (job.status === 'completed') break;
-              if (now() >= monitorUntil) throw new MediaError('BACKEND_TIMEOUT', 'O acompanhamento demorou mais que o previsto. Retome para consultar a mesma tarefa.');
+              if (now() >= monitorUntil)
+                throw new MediaError(
+                  'BACKEND_TIMEOUT',
+                  'O acompanhamento demorou mais que o previsto. Retome para consultar a mesma tarefa.',
+                );
               report(job.status, remoteProgress(job), {
-                track: job.progress?.track, trackCount: job.progress?.trackCount, isCancelling: job.cancelRequested,
+                track: job.progress?.track,
+                trackCount: job.progress?.trackCount,
+                isCancelling: job.cancelRequested,
               });
               await delay(1500, signal);
               if (job.status !== 'cancelled') {
@@ -146,12 +205,24 @@ export function createRemoteJobs({ client, transfer, waitForForeground = () => {
             phase = 'local';
             report('local', null);
             return await transfer({
-              id, job, option, client, signal,
+              id,
+              job,
+              option,
+              client,
+              signal,
               onProgress: (written, total) => report('local', transferProgress(written, total)),
-              onVerifying: () => { phase = 'verifyingLocal'; report(phase, null); },
+              onVerifying: () => {
+                phase = 'verifyingLocal';
+                report(phase, null);
+              },
             });
           } catch (error) {
-            if (job?.status === 'cancelled' || error?.code === 'CANCELLED' || (localCancelled && error?.code === 'ABORTED')) acknowledge?.(true);
+            if (
+              job?.status === 'cancelled' ||
+              error?.code === 'CANCELLED' ||
+              (localCancelled && error?.code === 'ABORTED')
+            )
+              acknowledge?.(true);
             else acknowledge?.(false);
             if (suspended && !localCancelled && job?.status !== 'cancelled') {
               throw new MediaError('BACKEND_PAUSED', 'O acompanhamento foi interrompido. Retome o trabalho salvo.');

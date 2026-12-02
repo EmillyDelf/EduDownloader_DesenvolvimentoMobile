@@ -10,8 +10,13 @@ import { globalStyles, typography } from './src/styles';
 
 export default function App({ downloadProps = {}, historyProps = {} }) {
   const [fontsLoaded, fontError] = useFonts({
-    Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold,
-    Montserrat_400Regular, Montserrat_600SemiBold, Montserrat_700Bold,
+    Inter_400Regular,
+    Inter_500Medium,
+    Inter_600SemiBold,
+    Inter_700Bold,
+    Montserrat_400Regular,
+    Montserrat_600SemiBold,
+    Montserrat_700Bold,
   });
 
   return (

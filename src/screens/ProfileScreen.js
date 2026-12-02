@@ -65,7 +65,8 @@ export default function ProfileScreen({
       icon: helpIcon,
       onPress: onPressHelp,
       fallbackTitle: 'Ajuda',
-      fallbackMessage: 'Use a tela inicial para baixar mídias, abrir a prévia de conversão da galeria e gerar PDFs. Consulte seus arquivos em Downloads e Histórico.',
+      fallbackMessage:
+        'Use a tela inicial para baixar mídias, abrir a prévia de conversão da galeria e gerar PDFs. Consulte seus arquivos em Downloads e Histórico.',
     },
     {
       id: 'about',
@@ -96,7 +97,14 @@ export default function ProfileScreen({
           variant='hero'
           title='Perfil'
           subtitle='Preferências e informações do aplicativo'
-          logo={<Image accessible={false} source={logoAsset} resizeMode='contain' style={{ width: logoSize, height: logoSize, marginRight: 9 }} />}
+          logo={
+            <Image
+              accessible={false}
+              source={logoAsset}
+              resizeMode='contain'
+              style={{ width: logoSize, height: logoSize, marginRight: 9 }}
+            />
+          }
           style={styles.hero}
           contentStyle={[getResponsiveContentStyle(screen.width, 'main'), styles.heroContent]}
           titleStyle={[
@@ -189,12 +197,7 @@ export default function ProfileScreen({
                 style={styles.preferenceCard}
               >
                 <View style={styles.iconBox}>
-                  <Image
-                    source={item.icon}
-                    resizeMode='contain'
-                    accessible={false}
-                    style={styles.itemIcon}
-                  />
+                  <Image source={item.icon} resizeMode='contain' accessible={false} style={styles.itemIcon} />
                 </View>
 
                 <View style={styles.itemTextColumn}>
@@ -224,7 +227,9 @@ export default function ProfileScreen({
                   </Text>
                 </View>
 
-                <Text accessible={false} style={styles.chevron}>›</Text>
+                <Text accessible={false} style={styles.chevron}>
+                  ›
+                </Text>
               </Card>
             ))}
           </View>

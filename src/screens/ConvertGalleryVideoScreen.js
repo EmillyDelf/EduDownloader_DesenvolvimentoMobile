@@ -6,15 +6,7 @@ import { StatusBar } from 'expo-status-bar';
 import Header from '../components/Header';
 import Card from '../components/Card';
 import Button from '../components/Button';
-import {
-  cardStyles,
-  colors,
-  fontFamilies,
-  globalStyles,
-  radii,
-  responsive,
-  typography,
-} from '../styles';
+import { cardStyles, colors, fontFamilies, globalStyles, radii, responsive, typography } from '../styles';
 import { formatFileSize } from './fileScreenUtils';
 
 const converterLogo = require('../../assets/screens/logo-converter.png');
@@ -25,8 +17,7 @@ const checkIcon = require('../../assets/screens/check-icon.png');
 function formatDuration(milliseconds) {
   if (!Number.isFinite(milliseconds) || milliseconds <= 0) return '';
   const seconds = Math.floor(milliseconds / 1000);
-  const parts = [Math.floor(seconds / 60) % 60, seconds % 60]
-    .map(part => String(part).padStart(2, '0'));
+  const parts = [Math.floor(seconds / 60) % 60, seconds % 60].map(part => String(part).padStart(2, '0'));
   const hours = Math.floor(seconds / 3600);
   if (hours) parts.unshift(String(hours));
   return parts.join(':');
@@ -61,7 +52,10 @@ export default function ConvertGalleryVideoScreen({ navigation }) {
         videoDetails: [formatDuration(asset.duration), formatFileSize(asset.fileSize)].filter(Boolean).join(' • '),
       });
     } catch {
-      Alert.alert('Não foi possível abrir a galeria', 'Verifique se o aplicativo tem acesso aos vídeos e tente novamente.');
+      Alert.alert(
+        'Não foi possível abrir a galeria',
+        'Verifique se o aplicativo tem acesso aos vídeos e tente novamente.',
+      );
     } finally {
       pickerOpen.current = false;
       setPickingVideo(false);
@@ -89,10 +83,7 @@ export default function ConvertGalleryVideoScreen({ navigation }) {
 
       <ScrollView
         style={globalStyles.screen}
-        contentContainerStyle={[
-          styles.scrollContent,
-          { paddingHorizontal: screen.horizontalPadding },
-        ]}
+        contentContainerStyle={[styles.scrollContent, { paddingHorizontal: screen.horizontalPadding }]}
         showsVerticalScrollIndicator={false}
       >
         <View style={[styles.contentColumn, { maxWidth: contentMaxWidth }]}>
@@ -211,11 +202,7 @@ export default function ConvertGalleryVideoScreen({ navigation }) {
             <View style={styles.infoRow}>
               <View style={styles.infoTexts}>
                 <Text
-                  style={[
-                    typography.body,
-                    styles.infoTitle,
-                    { fontSize: screen.scaleFont(14, { min: 13, max: 16 }) },
-                  ]}
+                  style={[typography.body, styles.infoTitle, { fontSize: screen.scaleFont(14, { min: 13, max: 16 }) }]}
                 >
                   Formatos previstos
                 </Text>
@@ -258,7 +245,7 @@ export default function ConvertGalleryVideoScreen({ navigation }) {
               (!video || pickingVideo) && styles.continueButtonDisabled,
               { marginTop: screen.scaleSize(16, { min: 12, max: 20 }) },
             ]}
-            textStyle={(!video || pickingVideo) ? styles.continueButtonTextDisabled : undefined}
+            textStyle={!video || pickingVideo ? styles.continueButtonTextDisabled : undefined}
           />
 
           <Text

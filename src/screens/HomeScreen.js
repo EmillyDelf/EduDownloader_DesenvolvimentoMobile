@@ -4,13 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import Header from '../components/Header';
 import Card from '../components/Card';
 import Button from '../components/Button';
-import {
-  colors,
-  globalStyles,
-  headerStyles,
-  responsive,
-  typography,
-} from '../styles';
+import { colors, globalStyles, headerStyles, responsive, typography } from '../styles';
 
 const homeLogo = require('../../assets/screens/logo-home.png');
 
@@ -78,7 +72,9 @@ export default function HomeScreen({ navigation, onTabPress }) {
                 <Text style={titleStyle}>Download de mídia</Text>
                 <Text style={subtitleStyle}>Baixe vídeos e áudios em MP4 ou MP3</Text>
               </View>
-              <Text accessible={false} style={arrowStyle}>→</Text>
+              <Text accessible={false} style={arrowStyle}>
+                →
+              </Text>
             </View>
           </Card>
 
@@ -93,7 +89,9 @@ export default function HomeScreen({ navigation, onTabPress }) {
                 <Text style={titleStyle}>Converter vídeo</Text>
                 <Text style={subtitleStyle}>Prévia da conversão de vídeos da galeria</Text>
               </View>
-              <Text accessible={false} style={arrowStyle}>→</Text>
+              <Text accessible={false} style={arrowStyle}>
+                →
+              </Text>
             </View>
           </Card>
 
@@ -108,7 +106,9 @@ export default function HomeScreen({ navigation, onTabPress }) {
                 <Text style={titleStyle}>Ferramentas de PDF</Text>
                 <Text style={subtitleStyle}>Crie e organize arquivos em PDF</Text>
               </View>
-              <Text accessible={false} style={arrowStyle}>→</Text>
+              <Text accessible={false} style={arrowStyle}>
+                →
+              </Text>
             </View>
           </Card>
           <Button
@@ -123,7 +123,6 @@ export default function HomeScreen({ navigation, onTabPress }) {
           />
         </View>
       </ScrollView>
-
     </View>
   );
 }

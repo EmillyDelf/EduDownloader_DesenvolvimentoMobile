@@ -8,7 +8,7 @@
 - **Cópia recebida.** `EduDownloader-Emilly` é a raiz efetiva, com `package.json`, `src/` e `backend/`. A cópia chegou sem metadados Git. O commit de referência foi usado como terceiro estado da comparação. Os hashes dos 196 arquivos comparáveis foram conferidos antes e após a integração.
 - **Backup local.** `.cache/integracao-equipe-20261202-070438/backup-alteracoes-locais.zip` contém o status original, o HEAD, o diff binário e a cópia dos arquivos. Os 27 caminhos copiados incluem `backend/pytest.ini`, que diferia do blob somente nas quebras de linha. O CRC e os bytes copiados foram conferidos. O inventário e os logs ficam no mesmo diretório ignorado. Ambientes, caches e credenciais preexistentes ficaram em seus locais originais.
 
-Os relatórios de [auditoria](AUDITORIA_FINAL_PRE_APRESENTACAO.md), [estabilização](ESTABILIZACAO_FINAL_PRE_APRESENTACAO.md) e [finalização](FINALIZACAO_TECNICA.md) continuam no projeto.
+Os relatórios técnicos preservados nesta versão são a [auditoria do backend mobile](auditoria-backend-mobile.md) e a [finalização técnica](FINALIZACAO_TECNICA.md). Outros relatórios intermediários da integração foram removidos durante a organização da documentação.
 
 ## Comparação e inventário
 
@@ -91,7 +91,7 @@ Na primeira rodada com o lockfile final, `test_workspace_cleanup_error_does_not_
 - `backend/app/plans.py` e `backend/app/processor.py` para títulos e assinatura de áudio.
 - `backend/app/main.py` para resposta HTTP a falhas inesperadas.
 - `src/pdf/pdfGenerator.js` para assinatura JPEG.
-- `backend/tests/test_team_integration.py` e `tests/pdf-integration.test.cjs` para regressões de segurança e compatibilidade.
+-- Na versão analisada durante a integração, `backend/tests/test_team_integration.py` e `tests/pdf-integration.test.cjs` faziam parte da cobertura de regressão de segurança e compatibilidade. Esses arquivos foram removidos na posterior limpeza do repositório.
 - `package-lock.json` para os três patches transitivos confirmados na auditoria.
 - `README.md`, `backend/README.md` e este relatório para documentar o contrato observado.
 

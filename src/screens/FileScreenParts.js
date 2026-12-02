@@ -22,11 +22,22 @@ export function FileFilters({ options, value, onChange }) {
           accessibilityState={{ selected: value === option.id }}
           hitSlop={{ top: 4, bottom: 4 }}
           style={({ pressed }) => [
-            buttonStyles.chip, styles.filter, { minWidth: option.width },
-            value === option.id && styles.filterActive, pressed && buttonStyles.pressed,
+            buttonStyles.chip,
+            styles.filter,
+            { minWidth: option.width },
+            value === option.id && styles.filterActive,
+            pressed && buttonStyles.pressed,
           ]}
         >
-          <Text style={value === option.id ? [buttonStyles.chipTextActive, styles.filterTextActive] : [buttonStyles.chipText, styles.filterText]}>{option.label}</Text>
+          <Text
+            style={
+              value === option.id
+                ? [buttonStyles.chipTextActive, styles.filterTextActive]
+                : [buttonStyles.chipText, styles.filterText]
+            }
+          >
+            {option.label}
+          </Text>
         </Pressable>
       ))}
     </View>
@@ -34,12 +45,24 @@ export function FileFilters({ options, value, onChange }) {
 }
 
 export function FileIcon({ item, history = false }) {
-  const icon = history && item.activityType === 'download'
-    ? require('../../assets/files/download.png') : fileIcons[getFileKind(item)];
+  const icon =
+    history && item.activityType === 'download'
+      ? require('../../assets/files/download.png')
+      : fileIcons[getFileKind(item)];
   return (
     <View accessible={false} style={history ? styles.historyIcon : styles.iconBox}>
-      {history ? <Image accessible={false} source={require('../../assets/files/history-background.png')} style={styles.historyIconBackground} /> : null}
-      {icon ? <Image accessible={false} source={icon} resizeMode='contain' style={styles.icon} /> : <Text style={styles.metadata}>ARQ</Text>}
+      {history ? (
+        <Image
+          accessible={false}
+          source={require('../../assets/files/history-background.png')}
+          style={styles.historyIconBackground}
+        />
+      ) : null}
+      {icon ? (
+        <Image accessible={false} source={icon} resizeMode='contain' style={styles.icon} />
+      ) : (
+        <Text style={styles.metadata}>ARQ</Text>
+      )}
     </View>
   );
 }
@@ -53,7 +76,15 @@ export function FileStatus({ status }) {
 }
 
 export function FileAvailability({ item }) {
-  const messages = { missing: 'Arquivo movido ou removido', unavailable: 'Arquivo indisponível', deleted: 'Arquivo excluído do dispositivo' };
+  const messages = {
+    missing: 'Arquivo movido ou removido',
+    unavailable: 'Arquivo indisponível',
+    deleted: 'Arquivo excluído do dispositivo',
+  };
   const message = item.deletionPending ? 'Exclusão pendente. Atualize a biblioteca.' : messages[item.availability];
-  return message ? <Text style={styles.metadata} accessibilityLiveRegion='polite'>{message}</Text> : null;
+  return message ? (
+    <Text style={styles.metadata} accessibilityLiveRegion='polite'>
+      {message}
+    </Text>
+  ) : null;
 }

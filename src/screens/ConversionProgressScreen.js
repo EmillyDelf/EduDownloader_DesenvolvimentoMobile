@@ -19,9 +19,16 @@ export default function ConversionProgressScreen({ navigation, testID = 'convers
   return (
     <SafeAreaView testID={testID} style={globalStyles.safeArea}>
       <StatusBar style='dark' />
-      <Header title='Conversão da galeria' onBack={navigation ? goBack : undefined} backIcon={backIcon} logo={converterLogo} />
+      <Header
+        title='Conversão da galeria'
+        onBack={navigation ? goBack : undefined}
+        backIcon={backIcon}
+        logo={converterLogo}
+      />
       <ScrollView contentContainerStyle={[getResponsiveContentStyle(width), styles.content]}>
-        <Text accessibilityRole='header' style={styles.title}>Funcionalidade em desenvolvimento</Text>
+        <Text accessibilityRole='header' style={styles.title}>
+          Funcionalidade em desenvolvimento
+        </Text>
         <Text style={styles.message}>A extração de áudio ainda não está disponível nesta versão.</Text>
       </ScrollView>
     </SafeAreaView>

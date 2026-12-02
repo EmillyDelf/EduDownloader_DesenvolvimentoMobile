@@ -239,11 +239,7 @@ const CARD_VARIANT_MAP = {
 };
 
 export function getCardVariantStyles(variant = 'default', selected = false) {
-  return [
-    cardStyles.base,
-    CARD_VARIANT_MAP[variant] || null,
-    selected && cardStyles.selected,
-  ];
+  return [cardStyles.base, CARD_VARIANT_MAP[variant] || null, selected && cardStyles.selected];
 }
 
 export const feedbackStyles = StyleSheet.create({

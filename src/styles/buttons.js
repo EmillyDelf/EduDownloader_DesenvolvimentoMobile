@@ -166,7 +166,7 @@ const SIZE_MAP = {
 
 export function getButtonVariantStyles(variant = 'primary', size = 'lg') {
   const resolvedVariant = VARIANT_MAP[variant] || VARIANT_MAP.primary;
-  const resolvedSize = variant === 'link' ? null : (SIZE_MAP[size] || SIZE_MAP.lg);
+  const resolvedSize = variant === 'link' ? null : SIZE_MAP[size] || SIZE_MAP.lg;
   return {
     ...resolvedVariant,
     sizeStyle: resolvedSize,

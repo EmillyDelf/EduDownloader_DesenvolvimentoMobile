@@ -15,9 +15,7 @@ export default function Card({
 }) {
   const screen = useResponsive();
   const variantStyles = getCardVariantStyles(variant, selected);
-  const responsiveStyle = variant === 'soft'
-    ? { minHeight: screen.scaleSize(130, { min: 112, max: 142 }) }
-    : null;
+  const responsiveStyle = variant === 'soft' ? { minHeight: screen.scaleSize(130, { min: 112, max: 142 }) } : null;
 
   if (!onPress) {
     return <View style={[...variantStyles, responsiveStyle, style]}>{children}</View>;

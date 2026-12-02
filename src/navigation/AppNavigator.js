@@ -36,9 +36,15 @@ export function PendingScreen({ title, onBack }) {
   return (
     <SafeAreaView edges={contentEdges} style={globalStyles.safeArea}>
       <Header title={title} onBack={onBack} />
-      <ScrollView contentContainerStyle={[getResponsiveContentStyle(screen.width), { padding: spacing.lg, gap: spacing.md }]}>
-        <Text accessibilityRole='header' style={typography.sectionTitle}>{title} — em desenvolvimento</Text>
-        <Text style={typography.body}>Tela provisória. A implementação desta área ainda será integrada pela equipe.</Text>
+      <ScrollView
+        contentContainerStyle={[getResponsiveContentStyle(screen.width), { padding: spacing.lg, gap: spacing.md }]}
+      >
+        <Text accessibilityRole='header' style={typography.sectionTitle}>
+          {title} — em desenvolvimento
+        </Text>
+        <Text style={typography.body}>
+          Tela provisória. A implementação desta área ainda será integrada pela equipe.
+        </Text>
       </ScrollView>
     </SafeAreaView>
   );
@@ -50,8 +56,12 @@ export function MainTabs({ navigation, downloadProps = {}, historyProps = {} }) 
   useEffect(() => () => onUnmount?.(), [onUnmount]);
   // Explicitly supplied data remains controlled by its owner; do not attach
   // local deletion/open callbacks to a future backend's unrelated records.
-  const downloads = Object.prototype.hasOwnProperty.call(downloadProps, 'items') ? downloadProps : { ...library.downloadProps, ...downloadProps };
-  const history = Object.prototype.hasOwnProperty.call(historyProps, 'items') ? historyProps : { ...library.historyProps, ...historyProps };
+  const downloads = Object.prototype.hasOwnProperty.call(downloadProps, 'items')
+    ? downloadProps
+    : { ...library.downloadProps, ...downloadProps };
+  const history = Object.prototype.hasOwnProperty.call(historyProps, 'items')
+    ? historyProps
+    : { ...library.historyProps, ...historyProps };
   const [activeTab, setActiveTab] = useState('home');
   const [visited, setVisited] = useState({ home: true });
   const [pdfStep, setPdfStep] = useState('select');
@@ -75,23 +85,25 @@ export function MainTabs({ navigation, downloadProps = {}, historyProps = {} }) 
 
   // This listener exists only while the main stack screen is focused.
   // Conversion and previews keep the native stack's normal Android back action.
-  useFocusEffect(useCallback(() => {
-    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (activeTab === 'pdf') {
-        if (generatingPdf.current) return true;
-        const previous = { organize: 'select', settings: 'organize', progress: 'settings' }[pdfStep];
-        if (previous) {
-          setPdfStep(previous);
-          return true;
+  useFocusEffect(
+    useCallback(() => {
+      const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+        if (activeTab === 'pdf') {
+          if (generatingPdf.current) return true;
+          const previous = { organize: 'select', settings: 'organize', progress: 'settings' }[pdfStep];
+          if (previous) {
+            setPdfStep(previous);
+            return true;
+          }
+          if (pdfStep === 'complete') setPdfStep('select');
         }
-        if (pdfStep === 'complete') setPdfStep('select');
-      }
-      if (activeTab === 'home') return false;
-      setActiveTab('home');
-      return true;
-    });
-    return () => subscription.remove();
-  }, [activeTab, pdfStep]));
+        if (activeTab === 'home') return false;
+        setActiveTab('home');
+        return true;
+      });
+      return () => subscription.remove();
+    }, [activeTab, pdfStep]),
+  );
 
   const home = () => selectTab('home');
   const updatePdfImages = images => setPdfImages(normalizeSelectedImages(images));
@@ -141,16 +153,22 @@ export function MainTabs({ navigation, downloadProps = {}, historyProps = {} }) 
     if (!library.onRegisterGeneratedFile) return true;
     try {
       return await library.onRegisterGeneratedFile({
-        fileUri: result.uri, name: result.name, sizeBytes: result.size, pageCount: result.pageCount,
-        format: 'PDF', activityType: 'pdf',
+        fileUri: result.uri,
+        name: result.name,
+        sizeBytes: result.size,
+        pageCount: result.pageCount,
+        format: 'PDF',
+        activityType: 'pdf',
       });
-    } catch { return false; }
+    } catch {
+      return false;
+    }
   }
 
   async function retryPdfRegistration() {
     const { result } = pdfCompletion;
     const registered = await registerPdf(result);
-    setPdfCompletion(current => current?.result.uri === result.uri ? { result, registered } : current);
+    setPdfCompletion(current => (current?.result.uri === result.uri ? { result, registered } : current));
   }
 
   function startNewPdf() {
@@ -165,41 +183,99 @@ export function MainTabs({ navigation, downloadProps = {}, historyProps = {} }) 
   function renderPdfStep() {
     switch (pdfStep) {
       case 'organize':
-        return <OrganizeImagesScreen images={pdfImages} onImagesChange={updatePdfImages} onBack={openPdfSelection} onAddImages={openPdfSelection} onContinue={openPdfSettings} />;
+        return (
+          <OrganizeImagesScreen
+            images={pdfImages}
+            onImagesChange={updatePdfImages}
+            onBack={openPdfSelection}
+            onAddImages={openPdfSelection}
+            onContinue={openPdfSettings}
+          />
+        );
       case 'settings':
-        return <PdfSettingsScreen images={pdfImages} initialSettings={pdfSettings} onBack={() => setPdfStep('organize')} onGenerate={generateConfiguredPdf} />;
+        return (
+          <PdfSettingsScreen
+            images={pdfImages}
+            initialSettings={pdfSettings}
+            onBack={() => setPdfStep('organize')}
+            onGenerate={generateConfiguredPdf}
+          />
+        );
       case 'progress':
-        return <PdfProgressScreen progress={pdfProgress} error={pdfError} onRetry={() => generateConfiguredPdf()} onBack={() => setPdfStep('settings')} />;
+        return (
+          <PdfProgressScreen
+            progress={pdfProgress}
+            error={pdfError}
+            onRetry={() => generateConfiguredPdf()}
+            onBack={() => setPdfStep('settings')}
+          />
+        );
       case 'complete':
-        return <PdfCompleteScreen result={pdfCompletion.result} onBack={() => { openPdfSelection(); home(); }} onNewPdf={startNewPdf}
-          libraryError={pdfCompletion.registered ? '' : 'O PDF foi salvo. Ainda não foi possível registrá-lo na biblioteca e no histórico.'}
-          onRetryLibrary={pdfCompletion.registered ? undefined : retryPdfRegistration} />;
+        return (
+          <PdfCompleteScreen
+            result={pdfCompletion.result}
+            onBack={() => {
+              openPdfSelection();
+              home();
+            }}
+            onNewPdf={startNewPdf}
+            libraryError={
+              pdfCompletion.registered
+                ? ''
+                : 'O PDF foi salvo. Ainda não foi possível registrá-lo na biblioteca e no histórico.'
+            }
+            onRetryLibrary={pdfCompletion.registered ? undefined : retryPdfRegistration}
+          />
+        );
       default:
-        return <SelectImagesScreen initialImages={pdfImages} onImagesChange={updatePdfImages} onBack={home} onContinue={openPdfOrganization} />;
+        return (
+          <SelectImagesScreen
+            initialImages={pdfImages}
+            onImagesChange={updatePdfImages}
+            onBack={home}
+            onContinue={openPdfOrganization}
+          />
+        );
     }
   }
   const screens = {
     home: <HomeScreen navigation={navigation} onTabPress={selectTab} />,
-    downloads: <DownloadsScreen {...downloads} onBack={home} showBack={false} onTabPress={undefined} safeAreaEdges={contentEdges} />,
-    history: <HistoryScreen {...history} onBack={home} showBack={false} onTabPress={undefined} safeAreaEdges={contentEdges} />,
+    downloads: (
+      <DownloadsScreen
+        {...downloads}
+        onBack={home}
+        showBack={false}
+        onTabPress={undefined}
+        safeAreaEdges={contentEdges}
+      />
+    ),
+    history: (
+      <HistoryScreen {...history} onBack={home} showBack={false} onTabPress={undefined} safeAreaEdges={contentEdges} />
+    ),
     pdf: renderPdfStep(),
     profile: <ProfileScreen safeAreaEdges={contentEdges} />,
   };
 
   return (
     <View style={globalStyles.screen} testID='integrated-main-tabs'>
-      {tabs.filter(tab => visited[tab]).map(tab => (
-        <View
-          key={tab}
-          testID={`tab-panel-${tab}`}
-          style={[globalStyles.screen, { display: activeTab === tab ? 'flex' : 'none' }]}
-          accessibilityElementsHidden={activeTab !== tab}
-          importantForAccessibility={activeTab === tab ? 'auto' : 'no-hide-descendants'}
-        >
-          {screens[tab]}
-        </View>
-      ))}
-      <BottomNavigation activeTab={activeTab} onTabPress={selectTab} variant={['downloads', 'history', 'profile'].includes(activeTab) ? 'library' : 'default'} />
+      {tabs
+        .filter(tab => visited[tab])
+        .map(tab => (
+          <View
+            key={tab}
+            testID={`tab-panel-${tab}`}
+            style={[globalStyles.screen, { display: activeTab === tab ? 'flex' : 'none' }]}
+            accessibilityElementsHidden={activeTab !== tab}
+            importantForAccessibility={activeTab === tab ? 'auto' : 'no-hide-descendants'}
+          >
+            {screens[tab]}
+          </View>
+        ))}
+      <BottomNavigation
+        activeTab={activeTab}
+        onTabPress={selectTab}
+        variant={['downloads', 'history', 'profile'].includes(activeTab) ? 'library' : 'default'}
+      />
       <StatusBar style={['home', 'downloads', 'history', 'profile'].includes(activeTab) ? 'light' : 'dark'} />
     </View>
   );

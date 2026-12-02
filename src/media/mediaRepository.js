@@ -5,28 +5,49 @@ const statuses = new Set(['queued', 'downloading', 'paused', 'completed', 'faile
 const fileOwnerships = new Set(['managed', 'external']);
 const availabilityStates = new Set(['deleted']);
 const pointsTo = (record, uri) => canonicalLocalUri(record.fileUri) === uri;
-function copy(value) { return JSON.parse(JSON.stringify(value)); }
+function copy(value) {
+  return JSON.parse(JSON.stringify(value));
+}
 
 export function validateLibrary(value) {
   if (!value || value.version !== 1 || !Array.isArray(value.downloads) || !Array.isArray(value.history)) {
-    throw new MediaError('STORAGE_SCHEMA', 'O histórico local possui uma versão ou estrutura incompatível. Os dados foram preservados.');
+    throw new MediaError(
+      'STORAGE_SCHEMA',
+      'O histórico local possui uma versão ou estrutura incompatível. Os dados foram preservados.',
+    );
   }
-  if (value.generatedUris !== undefined && (!Array.isArray(value.generatedUris)
-    || value.generatedUris.some(uri => !canonicalLocalUri(uri))
-    || new Set(value.generatedUris).size !== value.generatedUris.length)) {
+  if (
+    value.generatedUris !== undefined &&
+    (!Array.isArray(value.generatedUris) ||
+      value.generatedUris.some(uri => !canonicalLocalUri(uri)) ||
+      new Set(value.generatedUris).size !== value.generatedUris.length)
+  ) {
     throw new MediaError('STORAGE_RECORD', 'O índice de arquivos gerados está incompleto.');
   }
   for (const list of [value.downloads, value.history]) {
     const ids = new Set();
     for (const record of list) {
-      if (!record || typeof record.id !== 'string' || !record.id || typeof record.name !== 'string'
-        || !statuses.has(record.status) || ids.has(record.id)
-        || (record.fileOwnership !== undefined && !fileOwnerships.has(record.fileOwnership))
-        || (record.availability !== undefined && !availabilityStates.has(record.availability))
-        || (record.deletionPending !== undefined && record.deletionPending !== true)
-        || (record.fileOwnership !== undefined && record.status === 'completed' && (typeof record.fileUri !== 'string'
-          || !canonicalLocalUri(record.fileUri) || !Number.isSafeInteger(record.sizeBytes) || record.sizeBytes <= 0))) {
-        throw new MediaError('STORAGE_RECORD', 'Há registros inválidos no armazenamento local. Os dados foram preservados.');
+      if (
+        !record ||
+        typeof record.id !== 'string' ||
+        !record.id ||
+        typeof record.name !== 'string' ||
+        !statuses.has(record.status) ||
+        ids.has(record.id) ||
+        (record.fileOwnership !== undefined && !fileOwnerships.has(record.fileOwnership)) ||
+        (record.availability !== undefined && !availabilityStates.has(record.availability)) ||
+        (record.deletionPending !== undefined && record.deletionPending !== true) ||
+        (record.fileOwnership !== undefined &&
+          record.status === 'completed' &&
+          (typeof record.fileUri !== 'string' ||
+            !canonicalLocalUri(record.fileUri) ||
+            !Number.isSafeInteger(record.sizeBytes) ||
+            record.sizeBytes <= 0))
+      ) {
+        throw new MediaError(
+          'STORAGE_RECORD',
+          'Há registros inválidos no armazenamento local. Os dados foram preservados.',
+        );
       }
       ids.add(record.id);
     }
@@ -42,10 +63,16 @@ export function createMediaRepository(storage) {
   let queue = Promise.resolve();
   async function initialize() {
     if (!ready) {
-      ready = Promise.resolve().then(() => storage.read()).then(value => {
-        state = value === null ? state : validateLibrary(value);
-        return copy(state);
-      }).catch(error => { ready = undefined; throw error; });
+      ready = Promise.resolve()
+        .then(() => storage.read())
+        .then(value => {
+          state = value === null ? state : validateLibrary(value);
+          return copy(state);
+        })
+        .catch(error => {
+          ready = undefined;
+          throw error;
+        });
     }
     await ready;
     return copy(state);
@@ -73,56 +100,75 @@ export function createMediaRepository(storage) {
     getWarning: () => storage.getWarning?.() || '',
     list: () => copy(state),
     saveDownload: record => transaction(next => upsert(next.downloads, record)),
-    recordTerminal: record => transaction(next => {
-      if (!['completed', 'failed', 'cancelled'].includes(record.status)) throw new MediaError('INVALID_STATE', 'A atividade ainda não terminou.');
-      upsert(next.downloads, record);
-      upsert(next.history, record);
-    }),
-    registerGenerated: record => transaction(next => {
-      if (next.generatedUris?.includes(record.fileUri)
-        || [...next.downloads, ...next.history].some(item => pointsTo(item, record.fileUri))) return false;
-      if ([...next.downloads, ...next.history].some(item => item.id === record.id)) {
-        throw new MediaError('STORAGE_RECORD', 'Esta identificação já pertence a outro arquivo.');
-      }
-      (next.generatedUris ??= []).push(record.fileUri);
-      upsert(next.downloads, record);
-      upsert(next.history, record);
-    }),
+    recordTerminal: record =>
+      transaction(next => {
+        if (!['completed', 'failed', 'cancelled'].includes(record.status))
+          throw new MediaError('INVALID_STATE', 'A atividade ainda não terminou.');
+        upsert(next.downloads, record);
+        upsert(next.history, record);
+      }),
+    registerGenerated: record =>
+      transaction(next => {
+        if (
+          next.generatedUris?.includes(record.fileUri) ||
+          [...next.downloads, ...next.history].some(item => pointsTo(item, record.fileUri))
+        )
+          return false;
+        if ([...next.downloads, ...next.history].some(item => item.id === record.id)) {
+          throw new MediaError('STORAGE_RECORD', 'Esta identificação já pertence a outro arquivo.');
+        }
+        (next.generatedUris ??= []).push(record.fileUri);
+        upsert(next.downloads, record);
+        upsert(next.history, record);
+      }),
     addHistory: record => transaction(next => upsert(next.history, record)),
-    updateHistory: (id, patch) => transaction(next => {
-      const record = next.history.find(item => item.id === id);
-      if (!record) throw new MediaError('NOT_FOUND', 'O registro não está mais disponível.');
-      Object.assign(record, copy(patch), { id });
-    }),
-    removeHistory: id => transaction(next => {
-      if (!next.history.some(record => record.id === id)) throw new MediaError('NOT_FOUND', 'O registro não está mais disponível.');
-      next.history = next.history.filter(record => record.id !== id);
-    }),
-    removeDownload: id => transaction(next => {
-      const record = next.downloads.find(item => item.id === id);
-      if (!record || record.deletionPending || !['completed', 'failed', 'cancelled'].includes(record.status)) {
-        throw new MediaError('NOT_FOUND', 'O registro não está disponível para remoção.');
-      }
-      next.downloads = next.downloads.filter(item => item.id !== id);
-    }),
-    beginFileDeletion: (id, uri) => transaction(next => {
-      const record = next.downloads.find(item => item.id === id && item.fileUri === uri);
-      if (!record || record.status !== 'completed' || record.availability === 'deleted'
-        || [...next.downloads, ...next.history].some(item => item.id !== id && pointsTo(item, canonicalLocalUri(uri)))) {
-        throw new MediaError('FILE_IN_USE', 'O arquivo não está disponível para exclusão ou pertence a outro registro.');
-      }
-      if (record.deletionPending) return false;
-      record.deletionPending = true;
-    }),
-    resolveFileDeletion: (id, uri, deleted) => transaction(next => {
-      const record = next.downloads.find(item => item.id === id && item.fileUri === uri && item.deletionPending);
-      if (!record) return false;
-      delete record.deletionPending;
-      if (!deleted) return;
-      record.availability = 'deleted';
-      const history = next.history.find(item => item.id === id && item.fileUri === uri);
-      if (history) history.availability = 'deleted';
-    }),
+    updateHistory: (id, patch) =>
+      transaction(next => {
+        const record = next.history.find(item => item.id === id);
+        if (!record) throw new MediaError('NOT_FOUND', 'O registro não está mais disponível.');
+        Object.assign(record, copy(patch), { id });
+      }),
+    removeHistory: id =>
+      transaction(next => {
+        if (!next.history.some(record => record.id === id))
+          throw new MediaError('NOT_FOUND', 'O registro não está mais disponível.');
+        next.history = next.history.filter(record => record.id !== id);
+      }),
+    removeDownload: id =>
+      transaction(next => {
+        const record = next.downloads.find(item => item.id === id);
+        if (!record || record.deletionPending || !['completed', 'failed', 'cancelled'].includes(record.status)) {
+          throw new MediaError('NOT_FOUND', 'O registro não está disponível para remoção.');
+        }
+        next.downloads = next.downloads.filter(item => item.id !== id);
+      }),
+    beginFileDeletion: (id, uri) =>
+      transaction(next => {
+        const record = next.downloads.find(item => item.id === id && item.fileUri === uri);
+        if (
+          !record ||
+          record.status !== 'completed' ||
+          record.availability === 'deleted' ||
+          [...next.downloads, ...next.history].some(item => item.id !== id && pointsTo(item, canonicalLocalUri(uri)))
+        ) {
+          throw new MediaError(
+            'FILE_IN_USE',
+            'O arquivo não está disponível para exclusão ou pertence a outro registro.',
+          );
+        }
+        if (record.deletionPending) return false;
+        record.deletionPending = true;
+      }),
+    resolveFileDeletion: (id, uri, deleted) =>
+      transaction(next => {
+        const record = next.downloads.find(item => item.id === id && item.fileUri === uri && item.deletionPending);
+        if (!record) return false;
+        delete record.deletionPending;
+        if (!deleted) return;
+        record.availability = 'deleted';
+        const history = next.history.find(item => item.id === id && item.fileUri === uri);
+        if (history) history.availability = 'deleted';
+      }),
   };
 }
 
@@ -136,18 +182,26 @@ export function createJournalStorage(io) {
     getWarning: () => warning,
     async read() {
       await io.mkdir();
-      const names = (await io.list()).filter(name => pattern.test(name)).sort().reverse();
+      const names = (await io.list())
+        .filter(name => pattern.test(name))
+        .sort()
+        .reverse();
       if (!names.length) return null;
       for (const [index, name] of names.entries()) {
         try {
           const envelope = JSON.parse(await io.read(name));
           if (envelope.revision !== Number(pattern.exec(name)[1])) continue;
           if (!envelope.data || typeof envelope.data.version !== 'number') continue;
-          if (envelope.data.version !== 1) throw new MediaError('STORAGE_SCHEMA', 'O armazenamento usa uma versão incompatível. Os dados foram preservados.');
+          if (envelope.data.version !== 1)
+            throw new MediaError(
+              'STORAGE_SCHEMA',
+              'O armazenamento usa uma versão incompatível. Os dados foram preservados.',
+            );
           const data = validateLibrary(envelope.data);
           // Advance past even a corrupt later generation, never overwrite it.
           revision = Number(pattern.exec(names[0])[1]);
-          warning = index > 0 ? 'O histórico foi recuperado de uma gravação anterior. Confira os registros mais recentes.' : '';
+          warning =
+            index > 0 ? 'O histórico foi recuperado de uma gravação anterior. Confira os registros mais recentes.' : '';
           return data;
         } catch (error) {
           if (error instanceof MediaError && error.code === 'STORAGE_SCHEMA') throw error;
@@ -168,19 +222,31 @@ export function createJournalStorage(io) {
         revision = next;
       } catch {
         await io.remove(temporary).catch(() => {});
-        throw new MediaError('STORAGE_WRITE', 'Não foi possível salvar os dados locais. Verifique o espaço disponível e tente novamente.');
+        throw new MediaError(
+          'STORAGE_WRITE',
+          'Não foi possível salvar os dados locais. Verifique o espaço disponível e tente novamente.',
+        );
       }
       // Only our own old journal generations; never downloaded physical files.
       try {
-        const names = (await io.list()).filter(file => pattern.test(file)).sort().reverse();
+        const names = (await io.list())
+          .filter(file => pattern.test(file))
+          .sort()
+          .reverse();
         const valid = [];
         for (const file of names) {
-          try { validateLibrary(JSON.parse(await io.read(file)).data); valid.push(file); }
-          catch { /* Preserve damaged generations for inspection; retain two valid ones. */ }
+          try {
+            validateLibrary(JSON.parse(await io.read(file)).data);
+            valid.push(file);
+          } catch {
+            /* Preserve damaged generations for inspection; retain two valid ones. */
+          }
         }
         const old = valid.slice(2);
         await Promise.all(old.map(file => io.remove(file).catch(() => {})));
-      } catch { /* A cleanup failure must not turn an already committed write into a failure. */ }
+      } catch {
+        /* A cleanup failure must not turn an already committed write into a failure. */
+      }
     },
   };
 }

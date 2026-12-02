@@ -1,14 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import {
-  View,
-  Text,
-  ScrollView,
-  Pressable,
-  KeyboardAvoidingView,
-  Platform,
-  Alert,
-  StyleSheet,
-} from 'react-native';
+import { View, Text, ScrollView, Pressable, KeyboardAvoidingView, Platform, Alert, StyleSheet } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { useFonts } from 'expo-font';
 import { StatusBar } from 'expo-status-bar';
@@ -114,7 +105,7 @@ export default function ComponentsPreview({ navigation } = {}) {
   if (!fontsLoaded && !fontError) {
     return (
       <SafeAreaProvider>
-      <StatusBar style='dark' />
+        <StatusBar style='dark' />
         <SafeAreaView style={styles.loadingScreen}>
           <LoadingIndicator message='Carregando Inter e Montserrat...' />
         </SafeAreaView>
@@ -130,16 +121,19 @@ export default function ComponentsPreview({ navigation } = {}) {
           <Header
             title='Componentes'
             showAccentBar
-            onBack={() => navigation?.goBack ? navigation.goBack() : setStatus('Voltar acionado, sem trocar de tela.')}
+            onBack={() =>
+              navigation?.goBack ? navigation.goBack() : setStatus('Voltar acionado, sem trocar de tela.')
+            }
             rightActionLabel='Ajuda'
-            onRightAction={() => Alert.alert('Teste visual', 'Role para testar os nove componentes. Use as cinco abas no rodapé.')}
+            onRightAction={() =>
+              Alert.alert('Teste visual', 'Role para testar os nove componentes. Use as cinco abas no rodapé.')
+            }
           />
-          <Text accessibilityLiveRegion='polite' style={styles.status}>{status}</Text>
+          <Text accessibilityLiveRegion='polite' style={styles.status}>
+            {status}
+          </Text>
 
-          <KeyboardAvoidingView
-            style={styles.screen}
-            behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-          >
+          <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
             <ScrollView
               contentContainerStyle={[styles.content, getResponsiveContentStyle(screen.width)]}
               keyboardShouldPersistTaps='handled'
@@ -149,21 +143,39 @@ export default function ComponentsPreview({ navigation } = {}) {
                 Aba atual: {tabLabels[activeTab]}. Teste apenas simulações, sem downloads ou conversões.
               </Text>
               <Text accessibilityLiveRegion='polite' style={styles.description}>
-                {fontError ? 'Não foi possível carregar as fontes. Demonstração disponível com fonte alternativa.' : 'Tipografia: Inter e Montserrat carregadas.'}
+                {fontError
+                  ? 'Não foi possível carregar as fontes. Demonstração disponível com fonte alternativa.'
+                  : 'Tipografia: Inter e Montserrat carregadas.'}
               </Text>
               <Text style={styles.description}>
-                Layout: {screen.isTablet ? 'tablet' : screen.isCompact ? 'compacto' : 'celular'} · {Math.round(screen.width)} px.
+                Layout: {screen.isTablet ? 'tablet' : screen.isCompact ? 'compacto' : 'celular'} ·{' '}
+                {Math.round(screen.width)} px.
               </Text>
               <Header variant='hero' title='EduDownloader' subtitle='Componentes oficiais e estilos integrados' />
 
               <View style={styles.section}>
-                <Text accessibilityRole='header' style={styles.heading}>1. Botões</Text>
+                <Text accessibilityRole='header' style={styles.heading}>
+                  1. Botões
+                </Text>
                 <Button title='Botão azul: testar ação' onPress={handleButtonPress} />
                 <Button title='Botão desativado' onPress={handleButtonPress} disabled />
-                <Button title='Botão secundário' variant='secondary' onPress={() => setStatus('Botão secundário pressionado.')} />
-                <Button title='Botão com contorno' variant='outline' onPress={() => setStatus('Botão com contorno pressionado.')} />
+                <Button
+                  title='Botão secundário'
+                  variant='secondary'
+                  onPress={() => setStatus('Botão secundário pressionado.')}
+                />
+                <Button
+                  title='Botão com contorno'
+                  variant='outline'
+                  onPress={() => setStatus('Botão com contorno pressionado.')}
+                />
                 <Button title='Botão de link' variant='link' onPress={() => setStatus('Botão de link pressionado.')} />
-                <Button title='Botão compacto' size='sm' fullWidth={false} onPress={() => setStatus('Botão compacto pressionado.')} />
+                <Button
+                  title='Botão compacto'
+                  size='sm'
+                  fullWidth={false}
+                  onPress={() => setStatus('Botão compacto pressionado.')}
+                />
                 <View style={styles.progressOptions}>
                   {['Todos', 'Vídeos', 'Áudios', 'PDF'].map(filter => (
                     <Pressable
@@ -171,9 +183,15 @@ export default function ComponentsPreview({ navigation } = {}) {
                       onPress={() => setActiveFilter(filter)}
                       accessibilityRole='button'
                       accessibilityState={{ selected: activeFilter === filter }}
-                      style={({ pressed }) => [buttonStyles.chip, activeFilter === filter && buttonStyles.chipActive, pressed && buttonStyles.pressed]}
+                      style={({ pressed }) => [
+                        buttonStyles.chip,
+                        activeFilter === filter && buttonStyles.chipActive,
+                        pressed && buttonStyles.pressed,
+                      ]}
                     >
-                      <Text style={activeFilter === filter ? buttonStyles.chipTextActive : buttonStyles.chipText}>{filter}</Text>
+                      <Text style={activeFilter === filter ? buttonStyles.chipTextActive : buttonStyles.chipText}>
+                        {filter}
+                      </Text>
                     </Pressable>
                   ))}
                 </View>
@@ -182,7 +200,9 @@ export default function ComponentsPreview({ navigation } = {}) {
               </View>
 
               <View style={styles.section}>
-                <Text accessibilityRole='header' style={styles.heading}>2. Campo de texto</Text>
+                <Text accessibilityRole='header' style={styles.heading}>
+                  2. Campo de texto
+                </Text>
                 <Input
                   label='Link do conteúdo'
                   value={link}
@@ -227,7 +247,9 @@ export default function ComponentsPreview({ navigation } = {}) {
               </View>
 
               <View style={styles.section}>
-                <Text accessibilityRole='header' style={styles.heading}>3. Cartões</Text>
+                <Text accessibilityRole='header' style={styles.heading}>
+                  3. Cartões
+                </Text>
                 <Card onPress={handleCardPress} accessibilityLabel='Abrir aula de exemplo'>
                   <Text style={styles.cardTitle}>Aula de exemplo.pdf</Text>
                   <Text style={styles.description}>Toque para simular a abertura.</Text>
@@ -254,17 +276,25 @@ export default function ComponentsPreview({ navigation } = {}) {
                     accessibilityLabel={`Selecionar qualidade ${quality}`}
                   >
                     <Text style={cardStyles.title}>{quality}</Text>
-                    <Text style={styles.description}>{selectedQuality === quality ? 'Selecionado' : 'Toque para selecionar'}</Text>
+                    <Text style={styles.description}>
+                      {selectedQuality === quality ? 'Selecionado' : 'Toque para selecionar'}
+                    </Text>
                   </Card>
                 ))}
-                <Card variant='dashed' onPress={() => setStatus('Cartão tracejado pressionado.')} accessibilityLabel='Área de seleção de exemplo'>
+                <Card
+                  variant='dashed'
+                  onPress={() => setStatus('Cartão tracejado pressionado.')}
+                  accessibilityLabel='Área de seleção de exemplo'
+                >
                   <Text style={styles.cardTitle}>Área de seleção de exemplo</Text>
                   <Text style={styles.description}>Apenas uma demonstração visual.</Text>
                 </Card>
               </View>
 
               <View style={styles.section}>
-                <Text accessibilityRole='header' style={styles.heading}>4. Carregamento</Text>
+                <Text accessibilityRole='header' style={styles.heading}>
+                  4. Carregamento
+                </Text>
                 <LoadingIndicator size={loadingSize} message='Preparando arquivo de exemplo...' />
                 <Button
                   title={loadingSize === 'large' ? 'Usar tamanho pequeno' : 'Usar tamanho grande'}
@@ -273,7 +303,9 @@ export default function ComponentsPreview({ navigation } = {}) {
               </View>
 
               <View style={styles.section}>
-                <Text accessibilityRole='header' style={styles.heading}>5. Progresso</Text>
+                <Text accessibilityRole='header' style={styles.heading}>
+                  5. Progresso
+                </Text>
                 <ProgressBar progress={progress} showPercentage={showPercentage} />
                 <View style={styles.progressOptions}>
                   {[0, 25, 50, 75, 100].map(value => (
@@ -289,10 +321,7 @@ export default function ComponentsPreview({ navigation } = {}) {
                         pressed && styles.pressed,
                       ]}
                     >
-                      <Text style={[
-                        styles.progressText,
-                        progress === value && styles.progressTextSelected,
-                      ]}>
+                      <Text style={[styles.progressText, progress === value && styles.progressTextSelected]}>
                         {value}%
                       </Text>
                     </Pressable>
@@ -305,19 +334,25 @@ export default function ComponentsPreview({ navigation } = {}) {
               </View>
 
               <View style={styles.section}>
-                <Text accessibilityRole='header' style={styles.heading}>6. Erro e recuperação</Text>
+                <Text accessibilityRole='header' style={styles.heading}>
+                  6. Erro e recuperação
+                </Text>
                 <ErrorMessage
                   message={hasError ? 'Não foi possível carregar o arquivo de exemplo.' : ''}
                   onRetry={handleRetry}
                 />
                 {!hasError ? (
-                  <Text accessibilityLiveRegion='polite' style={styles.description}>Recuperação concluída.</Text>
+                  <Text accessibilityLiveRegion='polite' style={styles.description}>
+                    Recuperação concluída.
+                  </Text>
                 ) : null}
                 <Button title='Simular erro novamente' onPress={() => setHasError(true)} />
               </View>
 
               <View style={styles.section}>
-                <Text accessibilityRole='header' style={styles.heading}>7. Confirmação</Text>
+                <Text accessibilityRole='header' style={styles.heading}>
+                  7. Confirmação
+                </Text>
                 <Button title='Abrir confirmação' onPress={() => setDialogVisible(true)} />
                 <Text style={styles.description}>
                   Confirmações: {confirmCount} · Cancelamentos: {cancelCount}

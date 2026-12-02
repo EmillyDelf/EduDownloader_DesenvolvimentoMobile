@@ -1,24 +1,9 @@
 import React, { useState } from 'react';
-import {
-  Alert,
-  Image,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { Alert, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import Header from '../components/Header';
-import {
-  colors,
-  fontFamilies,
-  globalStyles,
-  radii,
-  responsive,
-  typography,
-} from '../styles';
+import { colors, fontFamilies, globalStyles, radii, responsive, typography } from '../styles';
 
 const converterLogo = require('../../assets/screens/logo-converter.png');
 const backIcon = require('../../assets/screens/back-icon.png');
@@ -77,10 +62,7 @@ export default function FormatChoiceScreen({ navigation, route }) {
 
       <ScrollView
         style={globalStyles.screen}
-        contentContainerStyle={[
-          styles.scrollContent,
-          { paddingHorizontal: screen.horizontalPadding },
-        ]}
+        contentContainerStyle={[styles.scrollContent, { paddingHorizontal: screen.horizontalPadding }]}
         showsVerticalScrollIndicator={false}
       >
         <View style={[styles.contentColumn, { maxWidth: contentMaxWidth }]}>
@@ -101,12 +83,7 @@ export default function FormatChoiceScreen({ navigation, route }) {
           <View style={styles.previewCard}>
             <View style={styles.thumbnailArea}>
               <View style={styles.playButtonCircle}>
-                <Image
-                  source={playIcon}
-                  resizeMode='contain'
-                  accessible={false}
-                  style={styles.playIcon}
-                />
+                <Image source={playIcon} resizeMode='contain' accessible={false} style={styles.playIcon} />
               </View>
             </View>
 
@@ -124,18 +101,20 @@ export default function FormatChoiceScreen({ navigation, route }) {
               >
                 {videoName || 'Nenhum vídeo selecionado'}
               </Text>
-              {videoDetails ? <Text
-                style={[
-                  typography.caption,
-                  styles.videoSubtitle,
-                  {
-                    fontSize: screen.scaleFont(12, { min: 11, max: 14 }),
-                    lineHeight: screen.scaleFont(15, { min: 13, max: 17 }),
-                  },
-                ]}
-              >
-                {videoDetails}
-              </Text> : null}
+              {videoDetails ? (
+                <Text
+                  style={[
+                    typography.caption,
+                    styles.videoSubtitle,
+                    {
+                      fontSize: screen.scaleFont(12, { min: 11, max: 14 }),
+                      lineHeight: screen.scaleFont(15, { min: 13, max: 17 }),
+                    },
+                  ]}
+                >
+                  {videoDetails}
+                </Text>
+              ) : null}
             </View>
           </View>
 
@@ -211,10 +190,7 @@ export default function FormatChoiceScreen({ navigation, route }) {
                     </View>
 
                     <View
-                      style={[
-                        styles.radioOuter,
-                        isSelected ? styles.radioOuterSelected : styles.radioOuterUnselected,
-                      ]}
+                      style={[styles.radioOuter, isSelected ? styles.radioOuterSelected : styles.radioOuterUnselected]}
                     >
                       {isSelected ? <View style={styles.radioInner} /> : null}
                     </View>
@@ -248,12 +224,7 @@ export default function FormatChoiceScreen({ navigation, route }) {
             >
               Converter para áudio
             </Text>
-            <Image
-              source={arrowRightIcon}
-              resizeMode='contain'
-              accessible={false}
-              style={styles.arrowIcon}
-            />
+            <Image source={arrowRightIcon} resizeMode='contain' accessible={false} style={styles.arrowIcon} />
           </Pressable>
         </View>
       </ScrollView>

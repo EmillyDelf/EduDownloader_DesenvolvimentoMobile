@@ -3,7 +3,16 @@ import { cleanFilename, mediaMimeTypes, MediaError } from './mediaContracts';
 const apiPrefix = '/api/v1';
 const maxResultBytes = 1024 ** 3;
 const youtubeHosts = new Set(['youtube.com', 'www.youtube.com', 'm.youtube.com', 'music.youtube.com', 'youtu.be']);
-const jobStates = new Set(['queued', 'analyzing', 'downloading', 'processing', 'verifying', 'completed', 'failed', 'cancelled']);
+const jobStates = new Set([
+  'queued',
+  'analyzing',
+  'downloading',
+  'processing',
+  'verifying',
+  'completed',
+  'failed',
+  'cancelled',
+]);
 const operations = new Set(['original', 'remux', 'merge', 'transcode']);
 const messages = {
   UNAUTHORIZED: 'A credencial foi recusada. Atualize a credencial da sessão.',
@@ -31,7 +40,8 @@ const messages = {
   UNVERIFIED_FILE: 'O servidor não confirmou a integridade do arquivo.',
 };
 
-export const isJobId = value => typeof value === 'string' && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(value);
+export const isJobId = value =>
+  typeof value === 'string' && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(value);
 export const isOptionId = value => typeof value === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(value);
 export const positiveBytes = value => Number.isSafeInteger(value) && value > 0;
 const invalidResponse = () => new MediaError('BACKEND_RESPONSE', 'O servidor retornou dados de mídia inválidos.');
@@ -41,8 +51,14 @@ export function backendOrigin(value, allowLoopback = false) {
   try {
     const url = new URL(value);
     if (url.username || url.password || url.pathname !== '/') return null;
-    if (url.protocol === 'https:' || (allowLoopback && url.protocol === 'http:' && ['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname))) return url.origin;
-  } catch { /* Invalid configuration. */ }
+    if (
+      url.protocol === 'https:' ||
+      (allowLoopback && url.protocol === 'http:' && ['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname))
+    )
+      return url.origin;
+  } catch {
+    /* Invalid configuration. */
+  }
   return null;
 }
 
@@ -61,18 +77,35 @@ export function createBackendSession() {
 
 function serverError(payload, status) {
   const code = payload?.error?.code;
-  const fallback = { 401: 'UNAUTHORIZED', 403: 'FORBIDDEN', 404: 'NOT_FOUND', 410: 'FILE_UNAVAILABLE', 429: 'RATE_LIMIT' }[status];
+  const fallback = {
+    401: 'UNAUTHORIZED',
+    403: 'FORBIDDEN',
+    404: 'NOT_FOUND',
+    410: 'FILE_UNAVAILABLE',
+    429: 'RATE_LIMIT',
+  }[status];
   const known = Object.hasOwn(messages, code) ? code : fallback;
-  const error = new MediaError(known || 'BACKEND_FAILURE', messages[known] || 'O serviço não conseguiu concluir a operação.');
+  const error = new MediaError(
+    known || 'BACKEND_FAILURE',
+    messages[known] || 'O serviço não conseguiu concluir a operação.',
+  );
   error.status = status;
   return error;
 }
 
 function remoteOption(option) {
-  if (!isOptionId(option?.id) || !Object.hasOwn(mediaMimeTypes, option.format) || mediaMimeTypes[option.format] !== option.mimeType
-    || !operations.has(option.operation)) throw invalidResponse();
+  if (
+    !isOptionId(option?.id) ||
+    !Object.hasOwn(mediaMimeTypes, option.format) ||
+    mediaMimeTypes[option.format] !== option.mimeType ||
+    !operations.has(option.operation)
+  )
+    throw invalidResponse();
   return {
-    id: option.id, format: option.format, mimeType: option.mimeType, operation: option.operation,
+    id: option.id,
+    format: option.format,
+    mimeType: option.mimeType,
+    operation: option.operation,
     quality: typeof option.quality === 'string' ? option.quality.slice(0, 64) : null,
     sizeBytes: positiveBytes(option.sizeBytes) ? option.sizeBytes : undefined,
     estimatedSizeBytes: positiveBytes(option.estimatedSizeBytes) ? option.estimatedSizeBytes : undefined,
@@ -81,34 +114,80 @@ function remoteOption(option) {
 
 export function normalizeRemoteAnalysis(data) {
   const expiresAt = Date.parse(data?.expiresAt);
-  if (data?.available !== true || !isJobId(data.analysisId) || !Number.isFinite(expiresAt)
-    || !Array.isArray(data.options) || !data.options.length || data.options.length > 100) throw invalidResponse();
+  if (
+    data?.available !== true ||
+    !isJobId(data.analysisId) ||
+    !Number.isFinite(expiresAt) ||
+    !Array.isArray(data.options) ||
+    !data.options.length ||
+    data.options.length > 100
+  )
+    throw invalidResponse();
   const options = data.options.map(remoteOption);
   if (new Set(options.map(option => option.id)).size !== options.length) throw invalidResponse();
-  return { strategy: 'remote', available: true, analysisId: data.analysisId, expiresAt, name: cleanFilename(data.name), options };
+  return {
+    strategy: 'remote',
+    available: true,
+    analysisId: data.analysisId,
+    expiresAt,
+    name: cleanFilename(data.name),
+    options,
+  };
 }
 
 function normalizeJob(data, id) {
   if (!isJobId(data?.id) || (id && id !== data.id) || !jobStates.has(data.status)) throw invalidResponse();
   return {
-    id: data.id, status: data.status, option: remoteOption(data.option),
-    progress: data.progress || {}, canCancel: data.canCancel === true, cancelRequested: data.cancelRequested === true,
-    error: data.error ? serverError({ error: data.error }) : null, file: data.file,
+    id: data.id,
+    status: data.status,
+    option: remoteOption(data.option),
+    progress: data.progress || {},
+    canCancel: data.canCancel === true,
+    cancelRequested: data.cancelRequested === true,
+    error: data.error ? serverError({ error: data.error }) : null,
+    file: data.file,
   };
 }
 
 export function verifiedResult(job, option) {
   const expectedPath = `${apiPrefix}/jobs/${job.id}/file`;
   const file = job.file;
-  if (job.status !== 'completed' || !isJobId(job.id) || !file || file.downloadPath !== expectedPath || file.format !== option.format
-    || file.mimeType !== option.mimeType || !positiveBytes(file.sizeBytes) || file.sizeBytes > maxResultBytes
-    || typeof file.sha256 !== 'string' || !/^[0-9a-f]{64}$/.test(file.sha256)) throw invalidResponse();
-  return { path: expectedPath, format: file.format, mimeType: file.mimeType, sizeBytes: file.sizeBytes, sha256: file.sha256 };
+  if (
+    job.status !== 'completed' ||
+    !isJobId(job.id) ||
+    !file ||
+    file.downloadPath !== expectedPath ||
+    file.format !== option.format ||
+    file.mimeType !== option.mimeType ||
+    !positiveBytes(file.sizeBytes) ||
+    file.sizeBytes > maxResultBytes ||
+    typeof file.sha256 !== 'string' ||
+    !/^[0-9a-f]{64}$/.test(file.sha256)
+  )
+    throw invalidResponse();
+  return {
+    path: expectedPath,
+    format: file.format,
+    mimeType: file.mimeType,
+    sizeBytes: file.sizeBytes,
+    sha256: file.sha256,
+  };
 }
 
 export function createBackendClient({ address, allowLoopback, getToken, fetchImpl, timeoutMs = 30000 }) {
   const origin = backendOrigin(address, allowLoopback);
-  async function request(path, { signal, body, key, range, method = body ? 'POST' : 'GET', consume = response => response.json(), timeout = timeoutMs } = {}) {
+  async function request(
+    path,
+    {
+      signal,
+      body,
+      key,
+      range,
+      method = body ? 'POST' : 'GET',
+      consume = response => response.json(),
+      timeout = timeoutMs,
+    } = {},
+  ) {
     if (!origin) throw new MediaError('BACKEND_CONFIG', 'O endereço seguro do serviço de mídia não foi configurado.');
     const token = getToken();
     if (!token) throw new MediaError('BACKEND_SESSION', 'Informe a credencial da sessão para usar o serviço de mídia.');
@@ -117,14 +196,22 @@ export function createBackendClient({ address, allowLoopback, getToken, fetchImp
     let timedOut = false;
     if (signal?.aborted) throw new MediaError('ABORTED', 'Operação interrompida.');
     signal?.addEventListener('abort', abort, { once: true });
-    const timer = setTimeout(() => { timedOut = true; abort(); }, timeout);
+    const timer = setTimeout(() => {
+      timedOut = true;
+      abort();
+    }, timeout);
     try {
       const headers = { Authorization: `Bearer ${token}` };
       if (body) headers['Content-Type'] = 'application/json';
       if (key) headers['Idempotency-Key'] = key;
       if (range) headers.Range = `bytes=${range.start}-${range.end}`;
       const response = await fetchImpl(origin + path, {
-        method, headers, signal: controller.signal, redirect: 'error', credentials: 'omit', cache: 'no-store',
+        method,
+        headers,
+        signal: controller.signal,
+        redirect: 'error',
+        credentials: 'omit',
+        cache: 'no-store',
         body: body ? JSON.stringify(body) : undefined,
       });
       if (response.redirected || (response.url && response.url !== origin + path)) throw invalidResponse();
@@ -154,10 +241,16 @@ export function createBackendClient({ address, allowLoopback, getToken, fetchImp
   return {
     origin,
     health: signal => request(apiPrefix + '/health', { signal }),
-    analyze: async (url, { signal } = {}) => normalizeRemoteAnalysis(await request(apiPrefix + '/media/analyze', { signal, body: { url } })),
-    create: async (checkpoint, signal) => normalizeJob(await request(apiPrefix + '/jobs', {
-      signal, key: checkpoint.key, body: { analysisId: checkpoint.analysisId, optionId: checkpoint.optionId },
-    })),
+    analyze: async (url, { signal } = {}) =>
+      normalizeRemoteAnalysis(await request(apiPrefix + '/media/analyze', { signal, body: { url } })),
+    create: async (checkpoint, signal) =>
+      normalizeJob(
+        await request(apiPrefix + '/jobs', {
+          signal,
+          key: checkpoint.key,
+          body: { analysisId: checkpoint.analysisId, optionId: checkpoint.optionId },
+        }),
+      ),
     status: async (id, signal) => normalizeJob(await request(jobPath(id), { signal }), id),
     cancel: async (id, signal) => normalizeJob(await request(jobPath(id) + '/cancel', { signal, method: 'POST' }), id),
     download(job, option, signal, range, consume) {
@@ -168,14 +261,20 @@ export function createBackendClient({ address, allowLoopback, getToken, fetchImp
 }
 
 export function createMediaStrategy(direct, backend, allowedHosts = '') {
-  const allowed = new Set(allowedHosts.split(',').map(host => host.trim().toLowerCase()).filter(Boolean));
+  const allowed = new Set(
+    allowedHosts
+      .split(',')
+      .map(host => host.trim().toLowerCase())
+      .filter(Boolean),
+  );
   return async (url, options) => {
     const hostname = new URL(url).hostname.toLowerCase();
     if (youtubeHosts.has(hostname)) return backend.analyze(url, options);
     try {
       return await direct(url, options);
     } catch (error) {
-      if (backend.origin && allowed.has(hostname) && ['UNSUPPORTED', 'HEAD_UNSUPPORTED'].includes(error.code)) return backend.analyze(url, options);
+      if (backend.origin && allowed.has(hostname) && ['UNSUPPORTED', 'HEAD_UNSUPPORTED'].includes(error.code))
+        return backend.analyze(url, options);
       throw error;
     }
   };

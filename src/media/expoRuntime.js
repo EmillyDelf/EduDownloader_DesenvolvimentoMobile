@@ -38,26 +38,44 @@ function waitForForeground(signal) {
 export function getMediaLibrary() {
   if (!instance) {
     const files = createExpoFileServices({
-      fs: FileSystem, documentDirectory: FileSystem.documentDirectory, platform: Platform.OS,
-      intentLauncher: IntentLauncher, sharing: Sharing, Directory, File, FileMode,
+      fs: FileSystem,
+      documentDirectory: FileSystem.documentDirectory,
+      platform: Platform.OS,
+      intentLauncher: IntentLauncher,
+      sharing: Sharing,
+      Directory,
+      File,
+      FileMode,
     });
     let storage;
-    try { storage = createExpoStorage(FileSystem, FileSystem.documentDirectory); }
-    catch {
-      const unavailable = async () => { throw new MediaError('NO_STORAGE', 'O armazenamento e os downloads locais exigem Android ou iOS compatível.'); };
+    try {
+      storage = createExpoStorage(FileSystem, FileSystem.documentDirectory);
+    } catch {
+      const unavailable = async () => {
+        throw new MediaError('NO_STORAGE', 'O armazenamento e os downloads locais exigem Android ou iOS compatível.');
+      };
       storage = { read: unavailable, write: unavailable };
     }
     const session = createBackendSession();
     const client = createBackendClient({
-      address: process.env.EXPO_PUBLIC_EDU_API_BASE_URL, allowLoopback: __DEV__,
-      getToken: session.getToken, fetchImpl: expoFetch,
+      address: process.env.EXPO_PUBLIC_EDU_API_BASE_URL,
+      allowLoopback: __DEV__,
+      getToken: session.getToken,
+      fetchImpl: expoFetch,
     });
     const transfer = createRemoteTransfer({ disk: files.remoteDisk, createHash: () => sha256.create() });
     const remote = client.origin ? createRemoteJobs({ client, transfer, waitForForeground }) : undefined;
     instance = createMediaLibrary({
-      identify: createMediaStrategy(createDirectMediaIdentifier(), client, process.env.EXPO_PUBLIC_EDU_BACKEND_SOURCE_HOSTS),
-      files, remote, session: remote ? session : undefined,
-      repository: createMediaRepository(storage), clipboard: Clipboard,
+      identify: createMediaStrategy(
+        createDirectMediaIdentifier(),
+        client,
+        process.env.EXPO_PUBLIC_EDU_BACKEND_SOURCE_HOSTS,
+      ),
+      files,
+      remote,
+      session: remote ? session : undefined,
+      repository: createMediaRepository(storage),
+      clipboard: Clipboard,
     });
   }
   return instance;

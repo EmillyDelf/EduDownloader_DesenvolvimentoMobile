@@ -1,27 +1,12 @@
-
 import React, { useRef, useState } from 'react';
-import {
-  View,
-  Text,
-  Image,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Alert,
-} from 'react-native';
+import { View, Text, Image, Pressable, ScrollView, StyleSheet, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Header from '../components/Header';
 import Button from '../components/Button';
 import { colors, spacing, typography, getResponsiveContentStyle, responsive } from '../styles';
 import { MAX_PDF_IMAGES, normalizeSelectedImages } from '../pdf/imageSelection';
 
-export default function OrganizeImagesScreen({
-  images = [],
-  onBack,
-  onAddImages,
-  onContinue,
-  onImagesChange,
-}) {
+export default function OrganizeImagesScreen({ images = [], onBack, onAddImages, onContinue, onImagesChange }) {
   const screen = responsive.useResponsive();
   const [orderedImages, setOrderedImages] = useState(() => normalizeSelectedImages(images));
   const imagesRef = useRef(orderedImages);
@@ -38,8 +23,7 @@ export default function OrganizeImagesScreen({
     if (newIndex < 0 || newIndex >= imagesRef.current.length) return;
 
     const updated = [...imagesRef.current];
-    [updated[index], updated[newIndex]] =
-      [updated[newIndex], updated[index]];
+    [updated[index], updated[newIndex]] = [updated[newIndex], updated[index]];
 
     updateImages(updated);
   }
@@ -64,9 +48,7 @@ export default function OrganizeImagesScreen({
       <ScrollView contentContainerStyle={[styles.content, getResponsiveContentStyle(screen.width)]}>
         <Text style={styles.title}>Organize suas páginas</Text>
 
-        <Text style={styles.description}>
-          Ajuste a ordem em que as imagens aparecerão no PDF.
-        </Text>
+        <Text style={styles.description}>Ajuste a ordem em que as imagens aparecerão no PDF.</Text>
 
         <View style={styles.counterContainer}>
           <Text style={styles.counter}>
@@ -84,20 +66,13 @@ export default function OrganizeImagesScreen({
             />
 
             <View style={styles.imageInfo}>
-              <Text style={styles.pageTitle}>
-                Página {index + 1}
-              </Text>
+              <Text style={styles.pageTitle}>Página {index + 1}</Text>
 
-              <Text style={styles.pageDescription}>
-                Imagem {index + 1} do documento
-              </Text>
+              <Text style={styles.pageDescription}>Imagem {index + 1} do documento</Text>
 
               <View style={styles.actions}>
                 <Pressable
-                  style={[
-                    styles.orderButton,
-                    index === 0 && styles.disabledButton,
-                  ]}
+                  style={[styles.orderButton, index === 0 && styles.disabledButton]}
                   disabled={index === 0}
                   onPress={() => moveImage(index, -1)}
                   accessibilityRole='button'
@@ -108,11 +83,7 @@ export default function OrganizeImagesScreen({
                 </Pressable>
 
                 <Pressable
-                  style={[
-                    styles.orderButton,
-                    index === orderedImages.length - 1 &&
-                      styles.disabledButton,
-                  ]}
+                  style={[styles.orderButton, index === orderedImages.length - 1 && styles.disabledButton]}
                   disabled={index === orderedImages.length - 1}
                   onPress={() => moveImage(index, 1)}
                   accessibilityRole='button'
@@ -146,7 +117,13 @@ export default function OrganizeImagesScreen({
           <Text style={styles.addText}>+ Adicionar imagens</Text>
         </Pressable>
 
-        <Button title='Continuar' style={[styles.continueButton, orderedImages.length === 0 && styles.disabledButton]} textStyle={styles.continueText} disabled={orderedImages.length === 0 || typeof onContinue !== 'function'} onPress={continueToSettings} />
+        <Button
+          title='Continuar'
+          style={[styles.continueButton, orderedImages.length === 0 && styles.disabledButton]}
+          textStyle={styles.continueText}
+          disabled={orderedImages.length === 0 || typeof onContinue !== 'function'}
+          onPress={continueToSettings}
+        />
       </ScrollView>
     </SafeAreaView>
   );

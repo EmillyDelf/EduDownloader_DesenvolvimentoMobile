@@ -1,14 +1,5 @@
-
 import React, { useEffect, useRef, useState } from 'react';
-import {
-  View,
-  Text,
-  Pressable,
-  ScrollView,
-  Image,
-  StyleSheet,
-  Alert,
-} from 'react-native';
+import { View, Text, Pressable, ScrollView, Image, StyleSheet, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as ImagePicker from 'expo-image-picker';
 
@@ -17,12 +8,7 @@ import Button from '../components/Button';
 import { colors, typography, spacing, getResponsiveContentStyle, responsive } from '../styles';
 import { MAX_PDF_IMAGES, mergeSelectedImages, normalizeSelectedImages } from '../pdf/imageSelection';
 
-export default function SelectImagesScreen({
-  onBack,
-  onContinue,
-  initialImages = [],
-  onImagesChange,
-}) {
+export default function SelectImagesScreen({ onBack, onContinue, initialImages = [], onImagesChange }) {
   const screen = responsive.useResponsive();
   const [images, setImages] = useState(() => normalizeSelectedImages(initialImages));
   const [isSelecting, setIsSelecting] = useState(false);
@@ -33,7 +19,9 @@ export default function SelectImagesScreen({
 
   useEffect(() => {
     mountedRef.current = true;
-    return () => { mountedRef.current = false; };
+    return () => {
+      mountedRef.current = false;
+    };
   }, []);
 
   function updateImages(updated) {
@@ -84,12 +72,14 @@ export default function SelectImagesScreen({
       <ScrollView contentContainerStyle={[styles.content, getResponsiveContentStyle(screen.width)]}>
         <Text style={styles.title}>Crie seu PDF</Text>
 
-        <Text style={styles.description}>
-          Selecione as imagens que deseja transformar em um documento PDF.
-        </Text>
+        <Text style={styles.description}>Selecione as imagens que deseja transformar em um documento PDF.</Text>
 
         <Pressable
-          style={({ pressed }) => [styles.uploadArea, pressed && !isSelecting && styles.pressed, isSelecting && styles.disabledButton]}
+          style={({ pressed }) => [
+            styles.uploadArea,
+            pressed && !isSelecting && styles.pressed,
+            isSelecting && styles.disabledButton,
+          ]}
           onPress={selectImages}
           accessibilityRole='button'
           accessibilityLabel='Selecionar imagens da galeria'
@@ -98,25 +88,28 @@ export default function SelectImagesScreen({
         >
           <Text style={styles.uploadIcon}>＋</Text>
           <Text style={styles.uploadTitle}>Selecionar imagens</Text>
-          <Text style={styles.uploadDescription}>
-            Escolha imagens da galeria do seu dispositivo
-          </Text>
+          <Text style={styles.uploadDescription}>Escolha imagens da galeria do seu dispositivo</Text>
         </Pressable>
 
         <View style={styles.sectionHeader}>
           <Text style={styles.sectionTitle}>Imagens selecionadas</Text>
-          <Text accessibilityLiveRegion='polite' style={styles.counter}>{images.length}/{MAX_PDF_IMAGES}</Text>
+          <Text accessibilityLiveRegion='polite' style={styles.counter}>
+            {images.length}/{MAX_PDF_IMAGES}
+          </Text>
         </View>
 
         {images.length === 0 ? (
-          <Text style={styles.emptyText}>
-            Nenhuma imagem selecionada ainda.
-          </Text>
+          <Text style={styles.emptyText}>Nenhuma imagem selecionada ainda.</Text>
         ) : (
           <View style={styles.imageGrid}>
             {images.map((image, index) => (
               <View key={image.uri} style={styles.imageCard}>
-                <Image source={{ uri: image.uri }} style={styles.thumbnail} accessible accessibilityLabel={`Prévia da página ${index + 1}`} />
+                <Image
+                  source={{ uri: image.uri }}
+                  style={styles.thumbnail}
+                  accessible
+                  accessibilityLabel={`Prévia da página ${index + 1}`}
+                />
 
                 <Text style={styles.imageNumber}>Página {index + 1}</Text>
 
@@ -139,7 +132,9 @@ export default function SelectImagesScreen({
           style={[styles.continueButton, !canContinue && styles.disabledButton]}
           textStyle={styles.continueText}
           disabled={!canContinue}
-          onPress={() => { if (images.length && typeof onContinue === 'function') onContinue(images); }}
+          onPress={() => {
+            if (images.length && typeof onContinue === 'function') onContinue(images);
+          }}
         />
       </ScrollView>
     </SafeAreaView>

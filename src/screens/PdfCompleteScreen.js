@@ -41,31 +41,39 @@ export default function PdfCompleteScreen({ result, onNewPdf, onBack, libraryErr
   }
 
   function exportPdf() {
-    return performFileAction(async file => {
-      let directory;
-      try {
-        directory = await Directory.pickDirectoryAsync();
-      } catch (error) {
-        if (['ERR_PICKER_CANCELLED', 'ERR_FILE_PICKING_CANCELLED'].includes(error?.code)) return;
-        throw error;
-      }
-      await file.copy(directory, { overwrite: false });
-      Alert.alert('PDF exportado', result.name);
-    }, 'Não foi possível exportar', 'Escolha uma pasta onde seja possível salvar uma nova cópia do PDF.');
+    return performFileAction(
+      async file => {
+        let directory;
+        try {
+          directory = await Directory.pickDirectoryAsync();
+        } catch (error) {
+          if (['ERR_PICKER_CANCELLED', 'ERR_FILE_PICKING_CANCELLED'].includes(error?.code)) return;
+          throw error;
+        }
+        await file.copy(directory, { overwrite: false });
+        Alert.alert('PDF exportado', result.name);
+      },
+      'Não foi possível exportar',
+      'Escolha uma pasta onde seja possível salvar uma nova cópia do PDF.',
+    );
   }
 
   function share() {
-    return performFileAction(async file => {
-      if (!(await Sharing.isAvailableAsync())) {
-        Alert.alert('Compartilhamento indisponível', 'Use a opção de exportar o PDF para uma pasta.');
-        return;
-      }
-      await Sharing.shareAsync(file.uri, {
-        mimeType: 'application/pdf',
-        UTI: 'com.adobe.pdf',
-        dialogTitle: 'Compartilhar PDF',
-      });
-    }, 'Não foi possível compartilhar', 'Tente compartilhar o PDF novamente.');
+    return performFileAction(
+      async file => {
+        if (!(await Sharing.isAvailableAsync())) {
+          Alert.alert('Compartilhamento indisponível', 'Use a opção de exportar o PDF para uma pasta.');
+          return;
+        }
+        await Sharing.shareAsync(file.uri, {
+          mimeType: 'application/pdf',
+          UTI: 'com.adobe.pdf',
+          dialogTitle: 'Compartilhar PDF',
+        });
+      },
+      'Não foi possível compartilhar',
+      'Tente compartilhar o PDF novamente.',
+    );
   }
 
   return (
@@ -73,11 +81,19 @@ export default function PdfCompleteScreen({ result, onNewPdf, onBack, libraryErr
       <Header title='PDF concluído' onBack={onBack} />
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.column}>
-          <Text accessible={false} style={styles.success}>✓</Text>
-          <Text accessibilityRole='header' style={styles.title}>Seu PDF está pronto!</Text>
+          <Text accessible={false} style={styles.success}>
+            ✓
+          </Text>
+          <Text accessibilityRole='header' style={styles.title}>
+            Seu PDF está pronto!
+          </Text>
           <Text style={styles.description}>{result.name}</Text>
-          <Text style={styles.meta}>{result.pageCount} página(s) • {formatFileSize(result.size)}</Text>
-          {libraryError ? <ErrorMessage message={libraryError} onRetry={onRetryLibrary} retryLabel='Registrar PDF novamente' /> : null}
+          <Text style={styles.meta}>
+            {result.pageCount} página(s) • {formatFileSize(result.size)}
+          </Text>
+          {libraryError ? (
+            <ErrorMessage message={libraryError} onRetry={onRetryLibrary} retryLabel='Registrar PDF novamente' />
+          ) : null}
           <Button title='Visualizar PDF' onPress={preview} disabled={busy} style={styles.action} />
           <Button title='Exportar PDF' onPress={exportPdf} disabled={busy} variant='outline' style={styles.action} />
           <Button title='Compartilhar PDF' onPress={share} disabled={busy} variant='outline' style={styles.action} />

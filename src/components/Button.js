@@ -40,14 +40,7 @@ export default function Button({
       ]}
     >
       {leftIcon}
-      <Text
-        style={[
-          variantStyles.text,
-          { flexShrink: 1 },
-          disabled && variantStyles.disabledText,
-          textStyle,
-        ]}
-      >
+      <Text style={[variantStyles.text, { flexShrink: 1 }, disabled && variantStyles.disabledText, textStyle]}>
         {title}
       </Text>
       {rightIcon}

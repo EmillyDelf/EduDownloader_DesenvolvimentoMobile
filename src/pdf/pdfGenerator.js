@@ -9,8 +9,12 @@ export const PDF_PAGE_SIZES = {
 };
 
 export function sanitizePdfName(value = 'documento') {
-  const safe = String(value).normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
-    .replace(/[^a-zA-Z0-9_-]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 64);
+  const safe = String(value)
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-zA-Z0-9_-]+/g, '_')
+    .replace(/^_+|_+$/g, '')
+    .slice(0, 64);
   return safe || 'documento';
 }
 
@@ -50,7 +54,7 @@ export async function generatePdf({ images, settings, onProgress = () => {} }) {
 
   const pdf = await PDFDocument.create();
   const [pageWidth, pageHeight] = getPageDimensions(settings);
-  const margin = Math.max(0, Math.min(50, Number(settings.margin) || 0)) * 72 / 25.4;
+  const margin = (Math.max(0, Math.min(50, Number(settings.margin) || 0)) * 72) / 25.4;
   const documentName = sanitizePdfName(settings.name);
   const safeMargin = Math.min(margin, Math.min(pageWidth, pageHeight) / 2 - 1);
 
@@ -61,9 +65,8 @@ export async function generatePdf({ images, settings, onProgress = () => {} }) {
     // Resize only the longest edge; the manipulator derives the other edge proportionally.
     const sourceWidth = Number(source.width) || 2200;
     const sourceHeight = Number(source.height) || 2200;
-    const resizeTarget = sourceWidth >= sourceHeight
-      ? { width: Math.min(sourceWidth, 2200) }
-      : { height: Math.min(sourceHeight, 2200) };
+    const resizeTarget =
+      sourceWidth >= sourceHeight ? { width: Math.min(sourceWidth, 2200) } : { height: Math.min(sourceHeight, 2200) };
     // SDK 58 exports the manipulator as a named native-module class.
     // The module namespace itself does not expose a top-level `manipulate` function.
     const manipulationContext = ImageManipulator.manipulate(source.uri);
@@ -91,13 +94,14 @@ export async function generatePdf({ images, settings, onProgress = () => {} }) {
       }
       const embedded = await pdf.embedJpg(bytes);
       const page = pdf.addPage([pageWidth, pageHeight]);
-      page.drawImage(embedded, calculateImagePlacement(
-        embedded.width, embedded.height, pageWidth, pageHeight, safeMargin,
-      ));
+      page.drawImage(
+        embedded,
+        calculateImagePlacement(embedded.width, embedded.height, pageWidth, pageHeight, safeMargin),
+      );
     } finally {
       if (jpeg.uri !== source.uri) discardFile(jpegFile);
     }
-    onProgress({ completed: index + 1, total: images.length, progress: 0.9 * (index + 1) / images.length });
+    onProgress({ completed: index + 1, total: images.length, progress: (0.9 * (index + 1)) / images.length });
   }
 
   const pdfBytes = await pdf.save();

@@ -17,7 +17,10 @@ export default function BottomNavigation({ activeTab = 'home', onTabPress, varia
   const screen = useResponsive();
   const isLibrary = variant === 'library';
   return (
-    <SafeAreaView edges={['bottom', 'left', 'right']} style={isLibrary ? bottomNavigationStyles.librarySafeArea : bottomNavigationStyles.safeArea}>
+    <SafeAreaView
+      edges={['bottom', 'left', 'right']}
+      style={isLibrary ? bottomNavigationStyles.librarySafeArea : bottomNavigationStyles.safeArea}
+    >
       <View accessibilityRole='tablist' style={bottomNavigationStyles.navigation}>
         {navigationTabs.map(tab => {
           const isSelected = activeTab === tab.id;
@@ -46,7 +49,8 @@ export default function BottomNavigation({ activeTab = 'home', onTabPress, varia
                 style={[
                   bottomNavigationStyles.label,
                   isLibrary && bottomNavigationStyles.libraryLabel,
-                  isSelected && (isLibrary ? bottomNavigationStyles.libraryLabelSelected : bottomNavigationStyles.labelSelected),
+                  isSelected &&
+                    (isLibrary ? bottomNavigationStyles.libraryLabelSelected : bottomNavigationStyles.labelSelected),
                   { fontSize: screen.scaleFont(12, { min: 11, max: 14 }) },
                 ]}
               >

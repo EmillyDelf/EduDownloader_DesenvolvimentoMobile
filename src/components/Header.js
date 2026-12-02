@@ -11,12 +11,17 @@ function renderHeaderAction(label, onPress, onDark = false, icon = null) {
       accessibilityLabel={label}
       style={({ pressed }) => [headerStyles.action, pressed && headerStyles.actionPressed]}
     >
-      {React.isValidElement(icon) ? icon : icon ? (
-        <Image source={icon} resizeMode='contain' accessible={false} style={{ width: 20, height: 20, alignSelf: 'center' }} />
+      {React.isValidElement(icon) ? (
+        icon
+      ) : icon ? (
+        <Image
+          source={icon}
+          resizeMode='contain'
+          accessible={false}
+          style={{ width: 20, height: 20, alignSelf: 'center' }}
+        />
       ) : (
-        <Text style={[headerStyles.actionText, onDark && headerStyles.actionTextOnDark]}>
-          {label}
-        </Text>
+        <Text style={[headerStyles.actionText, onDark && headerStyles.actionTextOnDark]}>{label}</Text>
       )}
     </Pressable>
   );
@@ -25,14 +30,7 @@ function renderHeaderAction(label, onPress, onDark = false, icon = null) {
 function renderLogo(logo) {
   if (!logo) return null;
   if (React.isValidElement(logo)) return logo;
-  return (
-    <Image
-      source={logo}
-      resizeMode='contain'
-      accessible={false}
-      style={headerStyles.logo}
-    />
-  );
+  return <Image source={logo} resizeMode='contain' accessible={false} style={headerStyles.logo} />;
 }
 
 export default function Header({
@@ -53,11 +51,13 @@ export default function Header({
   if (variant === 'hero') {
     const hasTopControls = Boolean(onBack || (rightActionLabel && onRightAction) || logo);
     return (
-      <View style={[
-        headerStyles.hero,
-        { paddingHorizontal: screen.heroHorizontalPadding, minHeight: screen.scaleSize(200, { min: 168, max: 210 }) },
-        style,
-      ]}>
+      <View
+        style={[
+          headerStyles.hero,
+          { paddingHorizontal: screen.heroHorizontalPadding, minHeight: screen.scaleSize(200, { min: 168, max: 210 }) },
+          style,
+        ]}
+      >
         {hasTopControls ? (
           <View style={headerStyles.heroTopRow}>
             {onBack ? renderHeaderAction('Voltar', onBack, true) : <View />}
@@ -68,7 +68,10 @@ export default function Header({
         ) : null}
 
         <View style={[headerStyles.heroContent, contentStyle]}>
-          <Text accessibilityRole='header' style={titleStyle ? [headerStyles.heroTitle, titleStyle] : headerStyles.heroTitle}>
+          <Text
+            accessibilityRole='header'
+            style={titleStyle ? [headerStyles.heroTitle, titleStyle] : headerStyles.heroTitle}
+          >
             {title}
           </Text>
           {subtitle ? <Text style={headerStyles.heroSubtitle}>{subtitle}</Text> : null}
@@ -86,11 +89,11 @@ export default function Header({
         <Text accessibilityRole='header' style={titleStyle ? [compactTitleStyle, titleStyle] : compactTitleStyle}>
           {title}
         </Text>
-      ) : <View style={headerStyles.spacer} />}
+      ) : (
+        <View style={headerStyles.spacer} />
+      )}
 
-      {rightActionLabel && onRightAction
-        ? renderHeaderAction(rightActionLabel, onRightAction)
-        : renderLogo(logo)}
+      {rightActionLabel && onRightAction ? renderHeaderAction(rightActionLabel, onRightAction) : renderLogo(logo)}
     </>
   );
 

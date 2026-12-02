@@ -12,10 +12,23 @@ import Header from '../components/Header';
 import { buttonStyles, colors, globalStyles, spacing, typography } from '../styles';
 import { downloadFixtures, historyFixtures, previewReferenceDate } from './downloadHistoryFixtures';
 
-const scenarios = [{ id: 'populated', label: 'Preenchido' }, { id: 'empty', label: 'Vazio' }, { id: 'loading', label: 'Carregando' }, { id: 'error', label: 'Erro' }];
+const scenarios = [
+  { id: 'populated', label: 'Preenchido' },
+  { id: 'empty', label: 'Vazio' },
+  { id: 'loading', label: 'Carregando' },
+  { id: 'error', label: 'Erro' },
+];
 
 export default function DownloadsHistoryPreview({ onBack } = {}) {
-  const [fontsLoaded, fontError] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold, Montserrat_400Regular, Montserrat_600SemiBold, Montserrat_700Bold });
+  const [fontsLoaded, fontError] = useFonts({
+    Inter_400Regular,
+    Inter_500Medium,
+    Inter_600SemiBold,
+    Inter_700Bold,
+    Montserrat_400Regular,
+    Montserrat_600SemiBold,
+    Montserrat_700Bold,
+  });
   const [screen, setScreen] = useState('downloads');
   const [scenario, setScenario] = useState('populated');
   const [downloads, setDownloads] = useState(downloadFixtures);
@@ -39,21 +52,36 @@ export default function DownloadsHistoryPreview({ onBack } = {}) {
 
   function handleRetryItem(item) {
     if (screen === 'downloads') {
-      setDownloads(current => current.map(record => record.id === item.id ? { ...record, status: 'completed', progress: 100, error: '' } : record));
+      setDownloads(current =>
+        current.map(record =>
+          record.id === item.id ? { ...record, status: 'completed', progress: 100, error: '' } : record,
+        ),
+      );
     } else {
-      setHistory(current => current.map(record => record.id === item.id ? { ...record, status: 'completed', error: '' } : record));
+      setHistory(current =>
+        current.map(record => (record.id === item.id ? { ...record, status: 'completed', error: '' } : record)),
+      );
     }
     setFeedback('Nova tentativa simulada: item de teste marcado como concluído.');
   }
 
   if (!fontsLoaded && !fontError) {
-    return <SafeAreaProvider><SafeAreaView style={globalStyles.centeredContainer}><LoadingIndicator message='Carregando fontes da prévia...' /></SafeAreaView></SafeAreaProvider>;
+    return (
+      <SafeAreaProvider>
+        <SafeAreaView style={globalStyles.centeredContainer}>
+          <LoadingIndicator message='Carregando fontes da prévia...' />
+        </SafeAreaView>
+      </SafeAreaProvider>
+    );
   }
 
   const props = {
     isLoading: scenario === 'loading',
     error: scenario === 'error' ? 'Falha de carregamento simulada para teste.' : '',
-    onRetry: () => { setScenario('populated'); setFeedback('Recuperação simulada concluída.'); },
+    onRetry: () => {
+      setScenario('populated');
+      setFeedback('Recuperação simulada concluída.');
+    },
     onRetryItem: handleRetryItem,
     onOpenItem: item => Alert.alert('Arquivo fictício', `${item.name}\nEsta prévia não abre nem cria arquivos.`),
     onTabPress: handleTabPress,
@@ -66,19 +94,37 @@ export default function DownloadsHistoryPreview({ onBack } = {}) {
       <SafeAreaView edges={['top', 'left', 'right']} style={globalStyles.screen}>
         {onBack ? <Header title='Prévia · dados fictícios' onBack={onBack} /> : null}
         <View style={styles.controls}>
-          <Text accessibilityRole='header' style={styles.title}>PRÉVIA · DADOS FICTÍCIOS DE TESTE</Text>
-          <Text accessibilityLiveRegion='polite' style={styles.feedback}>{feedback}</Text>
+          <Text accessibilityRole='header' style={styles.title}>
+            PRÉVIA · DADOS FICTÍCIOS DE TESTE
+          </Text>
+          <Text accessibilityLiveRegion='polite' style={styles.feedback}>
+            {feedback}
+          </Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.options}>
             {scenarios.map(option => (
-              <Pressable key={option.id} onPress={() => chooseScenario(option.id)} accessibilityRole='button' accessibilityState={{ selected: scenario === option.id }} style={({ pressed }) => [buttonStyles.chip, scenario === option.id && buttonStyles.chipActive, pressed && buttonStyles.pressed]}>
-                <Text style={scenario === option.id ? buttonStyles.chipTextActive : buttonStyles.chipText}>{option.label}</Text>
+              <Pressable
+                key={option.id}
+                onPress={() => chooseScenario(option.id)}
+                accessibilityRole='button'
+                accessibilityState={{ selected: scenario === option.id }}
+                style={({ pressed }) => [
+                  buttonStyles.chip,
+                  scenario === option.id && buttonStyles.chipActive,
+                  pressed && buttonStyles.pressed,
+                ]}
+              >
+                <Text style={scenario === option.id ? buttonStyles.chipTextActive : buttonStyles.chipText}>
+                  {option.label}
+                </Text>
               </Pressable>
             ))}
           </ScrollView>
         </View>
-        {screen === 'downloads'
-          ? <DownloadsScreen {...props} items={scenario === 'empty' ? [] : downloads} />
-          : <HistoryScreen {...props} items={scenario === 'empty' ? [] : history} referenceDate={previewReferenceDate} />}
+        {screen === 'downloads' ? (
+          <DownloadsScreen {...props} items={scenario === 'empty' ? [] : downloads} />
+        ) : (
+          <HistoryScreen {...props} items={scenario === 'empty' ? [] : history} referenceDate={previewReferenceDate} />
+        )}
       </SafeAreaView>
     </SafeAreaProvider>
   );

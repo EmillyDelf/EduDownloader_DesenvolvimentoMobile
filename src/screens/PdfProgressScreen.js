@@ -13,14 +13,18 @@ export default function PdfProgressScreen({ progress = 0, error, onRetry, onBack
     <SafeAreaView testID='pdf-progress-screen' style={styles.container} edges={['top', 'left', 'right']}>
       <Header title='Gerando PDF' onBack={error ? onBack : undefined} />
       <View style={styles.content}>
-        {error ? <>
-          <ErrorMessage message={error} onRetry={onRetry} retryLabel='Tentar novamente' />
-          <Button title='Voltar às configurações' variant='outline' onPress={onBack} />
-        </> : <>
-          <LoadingIndicator message='Preparando suas páginas...' />
-          <Text style={styles.description}>Estamos convertendo e organizando as imagens no documento.</Text>
-          <ProgressBar progress={progress * 100} style={styles.progress} />
-        </>}
+        {error ? (
+          <>
+            <ErrorMessage message={error} onRetry={onRetry} retryLabel='Tentar novamente' />
+            <Button title='Voltar às configurações' variant='outline' onPress={onBack} />
+          </>
+        ) : (
+          <>
+            <LoadingIndicator message='Preparando suas páginas...' />
+            <Text style={styles.description}>Estamos convertendo e organizando as imagens no documento.</Text>
+            <ProgressBar progress={progress * 100} style={styles.progress} />
+          </>
+        )}
       </View>
     </SafeAreaView>
   );

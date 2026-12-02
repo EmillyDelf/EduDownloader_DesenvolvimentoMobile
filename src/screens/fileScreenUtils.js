@@ -1,5 +1,12 @@
 const fileKinds = { MP4: 'video', WEBM: 'video', MOV: 'video', MP3: 'audio', WAV: 'audio', M4A: 'audio', PDF: 'pdf' };
-const statusLabels = { queued: 'Na fila', downloading: 'Em andamento', paused: 'Pausado', completed: 'Concluído', failed: 'Falha', cancelled: 'Cancelado' };
+const statusLabels = {
+  queued: 'Na fila',
+  downloading: 'Em andamento',
+  paused: 'Pausado',
+  completed: 'Concluído',
+  failed: 'Falha',
+  cancelled: 'Cancelado',
+};
 
 export function getFileFormat(item) {
   return item.format ? String(item.format).toUpperCase() : '';
@@ -14,12 +21,17 @@ export function getStatusLabel(status) {
 }
 
 export function isFileAvailable(item) {
-  return item.status === 'completed' && !item.deletionPending && !['missing', 'unavailable', 'deleted'].includes(item.availability);
+  return (
+    item.status === 'completed' &&
+    !item.deletionPending &&
+    !['missing', 'unavailable', 'deleted'].includes(item.availability)
+  );
 }
 
 export function formatPageCount(item) {
   return Number.isInteger(item.pageCount) && item.pageCount > 0
-    ? `${item.pageCount} ${item.pageCount === 1 ? 'página' : 'páginas'}` : '';
+    ? `${item.pageCount} ${item.pageCount === 1 ? 'página' : 'páginas'}`
+    : '';
 }
 
 export function formatFileSize(bytes) {
@@ -31,15 +43,19 @@ export function formatFileSize(bytes) {
 }
 
 function normalizeSearch(value) {
-  return String(value).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  return String(value)
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
 }
 
 export function filterDownloads(items, query, kind) {
   const search = normalizeSearch(query.trim());
-  return items.filter(item => (
-    (kind === 'all' || getFileKind(item) === kind)
-    && normalizeSearch(`${item.name} ${getFileFormat(item)}`).includes(search)
-  ));
+  return items.filter(
+    item =>
+      (kind === 'all' || getFileKind(item) === kind) &&
+      normalizeSearch(`${item.name} ${getFileFormat(item)}`).includes(search),
+  );
 }
 
 export function getRecordDate(value) {
@@ -66,7 +82,8 @@ export function getHistorySections(items, activityType, referenceDate = new Date
   const dayKey = date => `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
   const sections = [];
   const groups = new Map();
-  const sorted = items.filter(item => activityType === 'all' || item.activityType === activityType)
+  const sorted = items
+    .filter(item => activityType === 'all' || item.activityType === activityType)
     .map(item => ({ item, date: getRecordDate(item.completedAt) }))
     .sort((first, second) => (second.date?.getTime() ?? -Infinity) - (first.date?.getTime() ?? -Infinity));
 
@@ -75,8 +92,12 @@ export function getHistorySections(items, activityType, referenceDate = new Date
     if (!groups.has(key)) {
       let title = 'Data não informada';
       if (date) {
-        title = key === dayKey(today) ? 'Hoje' : key === dayKey(yesterday) ? 'Ontem'
-          : new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' }).format(date);
+        title =
+          key === dayKey(today)
+            ? 'Hoje'
+            : key === dayKey(yesterday)
+              ? 'Ontem'
+              : new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' }).format(date);
       }
       const section = { key, title, data: [] };
       groups.set(key, section);

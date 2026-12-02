@@ -36,12 +36,7 @@ export default function ConfirmationDialog({
   }
 
   return (
-    <Modal
-      visible={visible}
-      transparent
-      animationType='fade'
-      onRequestClose={handleCancel}
-    >
+    <Modal visible={visible} transparent animationType='fade' onRequestClose={handleCancel}>
       <View style={feedbackStyles.dialogOverlay}>
         <View
           accessibilityViewIsModal
@@ -49,7 +44,9 @@ export default function ConfirmationDialog({
           style={[feedbackStyles.dialogSurface, screen.isTablet && { maxWidth: 480 }]}
         >
           <ScrollView contentContainerStyle={feedbackStyles.dialogContent} bounces={false}>
-            <Text accessibilityRole='header' style={feedbackStyles.dialogTitle}>{title}</Text>
+            <Text accessibilityRole='header' style={feedbackStyles.dialogTitle}>
+              {title}
+            </Text>
 
             {description ? <Text style={feedbackStyles.dialogDescription}>{description}</Text> : null}
 

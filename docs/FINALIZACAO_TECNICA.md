@@ -1,6 +1,6 @@
 # EduDownloader Mobile — Finalização técnica
 
-1º de dezembro de 2026. Revisão local de `main`, com base em `c1193fa9d470450783943e0f8518337407970134` e nas alterações da estabilização anterior. [Estabilização](ESTABILIZACAO_FINAL_PRE_APRESENTACAO.md) · [Auditoria](AUDITORIA_FINAL_PRE_APRESENTACAO.md)
+1º de dezembro de 2026. Revisão local de `main`, com base em `c1193fa9d470450783943e0f8518337407970134`.
 
 ## 1. Pendências anteriores
 
@@ -25,7 +25,7 @@ A seleção de imagens do PDF solicitava permissão da biblioteca antes de abrir
 
 - O PDF abre o seletor do sistema diretamente. Os testes cobrem a ausência do pedido amplo, seleção em lotes, limite de 20 imagens, cancelamento, falha nativa e preservação da seleção anterior.
 - O plugin do seletor desabilita câmera e microfone. A configuração Android bloqueia `READ_EXTERNAL_STORAGE` e `WRITE_EXTERNAL_STORAGE` no manifesto da build própria. [Configuração Expo SDK 58](https://docs.expo.dev/versions/v58.0.0/config/app/#blockedpermissions)
-- ESLint com o preset do Expo e Prettier passaram a ser ferramentas de desenvolvimento fixadas no lockfile. Os comandos são `npm test`, `npm run lint` e `npm run format:check`. [Guia de lint do Expo](https://docs.expo.dev/guides/using-eslint/)
+- Na versão auditada, ESLint com o preset do Expo e Prettier passaram a ser ferramentas de desenvolvimento fixadas no lockfile. Naquele momento, os comandos de verificação incluíam `npm test`, `npm run lint` e `npm run format:check`.
 
 ## 5. Componentes e ações compartilhadas
 
@@ -81,7 +81,7 @@ As regras Git cobrem a credencial temporária, `.env`, `.tools`, `.venv`, `.expo
 
 - A seleção, a organização, o limite de imagens e os callbacks do PDF da Emilly continuam no fluxo atual. O passo final das interfaces históricas evoluiu para a geração real de PDF em etapas anteriores. Nesta rodada mudou apenas a forma de abrir o seletor. [Integração da Emilly](INTEGRACAO_EMILLY_PDF.md)
 - O lint ausente na integração anterior ganhou configuração permanente. A verificação de formatação fica em comando separado, preservando a revisão de código sem reformatar o legado.
-- A duplicação concreta de travas identificada na auditoria virou um hook compartilhado. As diferenças entre os cartões e as ações ficaram nas respectivas telas. A galeria continua a apresentar a conversão como prévia indisponível. [Auditoria](AUDITORIA_FINAL_PRE_APRESENTACAO.md)
+- A duplicação concreta de travas identificada na auditoria virou um hook compartilhado. As diferenças entre os cartões e as ações ficaram nas respectivas telas. A galeria continua a apresentar a conversão como prévia indisponível.
 
 ## 10. Pendências restantes
 
